@@ -396,7 +396,7 @@ code {
 /* --- Flow steps + arrows ------------------------------------- */
 .flow {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin: 16px 0;
 }
@@ -407,6 +407,8 @@ code {
   padding: 12px 14px 12px 50px;
   position: relative;
   font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 .flow-step::before {
@@ -426,6 +428,8 @@ code {
   color: var(--path-text); background: var(--path-bg);
   padding: 2px 8px; border-radius: 5px;
   width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .flow-step.hover-highlight,
 .flow-step.flash {
