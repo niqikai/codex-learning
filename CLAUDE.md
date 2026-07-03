@@ -38,6 +38,29 @@ matches, that's why — either update the reference to a newer commit, or
   - `.seq-step` / `.flow-step` bidirectional linking pattern (see stage-1 §1)
   - `.turn-split` grid for sticky-left + scroll-right layouts
 
+## Diagram convention · 编号 + 标题 + 描述
+
+Every diagram (SVG inside `.diagram-wrap`) MUST have a `.diagram-title` bar
+above the SVG, in the form:
+
+```html
+<div class="diagram-wrap">
+  <div class="diagram-title">
+    <span class="num">图 X.Y</span>标题<span class="desc">— 一句话描述</span>
+  </div>
+  <svg class="diag-svg" ...>...</svg>
+  <div class="diagram-caption">...（可选,补充解读）</div>
+</div>
+```
+
+- **X** = section-badge number (章节序号, 1..N within the page)
+- **Y** = order of the diagram inside that section (从 1 开始)
+- **标题**: 4–8 字, 说清楚"这张图讲什么"(bold, 主色)
+- **描述**: 一句话点出关键结构 / 步骤数 / 对比维度 (muted, 跟在破折号后)
+- Reuse the existing `.diagram-title` CSS in `stage-1.html` — don't restyle
+- The optional `.diagram-caption` below the SVG is for a longer takeaway
+  (italic, muted), separate from the title bar. Not every diagram needs one.
+
 ## User's local setup
 
 - Has `codex-dev` alias for source-built codex (see `stage-0.html` Tab C)
