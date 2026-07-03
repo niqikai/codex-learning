@@ -21,9 +21,29 @@ matches, that's why — either update the reference to a newer commit, or
 ## Files
 
 - `index.html` — 5-stage overview + CTAs into each deep-dive
+- `shared.css` — scaffolding styles used by `stage-N.html` (see below)
 - `stage-0.html` — 阶段 0 · 先跑起来 (安装 / 观测 / 子命令 / 隔离)
 - `stage-1.html` — 阶段 1 · Agent 骨架 (架构图 + 时序图 + 类型速查 + 5 SVG + 实验)
 - Stage 2/3/4/5 will be added as `stage-N.html`
+
+## CSS split
+
+`shared.css` holds every scaffolding style that's reused across stages:
+theme tokens (米白 / 松绿 vars), topbar, layout, sidebar, hero, section,
+code / path / terminal / rust-block, diagrams (`.diagram-*` + SVG classes),
+flow / turn-split / sticky-diagram, callouts, tabs, iso-details, tables,
+checklist, cmd-grid, toast, to-top, footer.
+
+Each `stage-N.html` links it in `<head>`:
+
+```html
+<link rel="stylesheet" href="shared.css">
+```
+
+**Rule:** put anything scaffolding-shaped in `shared.css`. Only put a CSS
+rule inline in a page's `<style>` block when it's genuinely unique to that
+page. `index.html` still keeps its own inline `<style>` for its
+distinctive terminal-hero layout — refactor if it grows.
 
 ## Naming & style conventions
 
