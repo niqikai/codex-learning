@@ -294,6 +294,33 @@
     border-radius: 12px;
     overflow-x: auto;
   }
+  .diagram-title {
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 600;
+    margin: -6px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .diagram-title .num {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .diagram-title .desc {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 12.5px;
+  }
   .diagram-caption {
     color: var(--muted);
     font-size: 12.5px;
@@ -670,6 +697,7 @@
 
       <!-- 架构总览图:先看空间关系,再看时间关系 -->
       <div class="diagram-wrap">
+        <div class="diagram-title"><span class="num">图 1.1</span>系统分层架构<span class="desc">— 前端消费者 · protocol 契约带 · Core · 三大外部依赖</span></div>
         <svg class="diag-svg" viewBox="0 0 780 470" xmlns="http://www.w3.org/2000/svg" aria-label="Codex 分层架构总览">
           <defs>
             <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -745,6 +773,7 @@
       <div class="turn-split">
       <!-- 时序图:一次 turn 的 9 步交互(sticky,滚到下方卡片时保持可见)-->
       <div class="diagram-wrap sticky-diagram">
+        <div class="diagram-title"><span class="num">图 1.2</span>一次 turn 的时序<span class="desc">— 5 个 actor · 9 步交互 · 从上到下 = 时间流逝</span></div>
         <svg class="diag-svg" viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" aria-label="一次 Turn 的时序图">
           <defs>
             <marker id="ar0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -899,6 +928,7 @@
 
       <!-- Core 内部结构图 -->
       <div class="diagram-wrap">
+        <div class="diagram-title"><span class="num">图 2.1</span>Core 内部结构<span class="desc">— L1 结构层(所有权链)· L2 状态层(Session 拆开)· L3 执行层(一次 turn 的函数栈)</span></div>
         <svg class="diag-svg" viewBox="0 0 820 640" xmlns="http://www.w3.org/2000/svg" aria-label="Core 内部结构">
           <defs>
             <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -1024,6 +1054,7 @@
 
       <!-- 两层循环图 -->
       <div class="diagram-wrap">
+        <div class="diagram-title"><span class="num">图 3.1</span>两层嵌套循环<span class="desc">— 外层 run_turn 驱动多次采样,内层 run_sampling_request 消费单次 SSE 流</span></div>
         <svg class="diag-svg" viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg" aria-label="两层嵌套循环">
           <defs>
             <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -1208,6 +1239,7 @@
 
       <!-- 工具调用分派链路图 -->
       <div class="diagram-wrap">
+        <div class="diagram-title"><span class="num">图 5.1</span>工具调用分派链路<span class="desc">— 从 FunctionCall 帧到 tool 执行,再环回下一次采样的 6 步链路</span></div>
         <svg class="diag-svg" viewBox="0 0 720 580" xmlns="http://www.w3.org/2000/svg" aria-label="工具调用分派链路">
           <defs>
             <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -1411,6 +1443,7 @@
 
       <!-- Compaction 三路径图 -->
       <div class="diagram-wrap">
+        <div class="diagram-title"><span class="num">图 7.1</span>Compaction 三条路径<span class="desc">— 自动 · 手动 · remote,共用同一生命周期(before/after 钩子 + 累计 token 判定)</span></div>
         <svg class="diag-svg" viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" aria-label="Compaction 三种路径">
           <defs>
             <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
