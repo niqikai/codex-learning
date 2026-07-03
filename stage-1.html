@@ -670,53 +670,74 @@
 
       <!-- 架构总览图:先看空间关系,再看时间关系 -->
       <div class="diagram-wrap">
-        <svg class="diag-svg" viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg" aria-label="Codex 分层架构总览">
+        <svg class="diag-svg" viewBox="0 0 780 470" xmlns="http://www.w3.org/2000/svg" aria-label="Codex 分层架构总览">
           <defs>
             <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
             </marker>
+            <marker id="arAd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b8168"/>
+            </marker>
           </defs>
           <text x="390" y="20" text-anchor="middle" class="title">前端 · 消费 EventMsg,发送 Op</text>
-          <rect x="30" y="35" width="200" height="60" rx="10" class="db"/>
-          <text x="130" y="60" text-anchor="middle" class="title">TUI</text>
-          <text x="130" y="80" text-anchor="middle" class="code">codex-rs/tui/</text>
-          <rect x="290" y="35" width="200" height="60" rx="10" class="db"/>
-          <text x="390" y="60" text-anchor="middle" class="title">app-server / IDE</text>
-          <text x="390" y="80" text-anchor="middle" class="code">codex-rs/app-server/</text>
-          <rect x="550" y="35" width="200" height="60" rx="10" class="db"/>
-          <text x="650" y="60" text-anchor="middle" class="title">MCP server 模式</text>
-          <text x="650" y="80" text-anchor="middle" class="code">codex-rs/mcp-server/</text>
-          <line x1="130" y1="95" x2="290" y2="140" class="arrow" marker-end="url(#arA)"/>
-          <line x1="390" y1="95" x2="390" y2="140" class="arrow" marker-end="url(#arA)"/>
-          <line x1="650" y1="95" x2="490" y2="140" class="arrow" marker-end="url(#arA)"/>
-          <rect x="180" y="145" width="420" height="140" rx="14" class="db-alt"/>
-          <text x="390" y="170" text-anchor="middle" class="title">Core · 阶段 1 主战场</text>
-          <text x="255" y="197" class="sub">• CodexThread(句柄)</text>
-          <text x="255" y="216" class="sub">• Codex(通道包)</text>
-          <text x="255" y="235" class="sub">• Session(状态)</text>
-          <text x="255" y="254" class="sub">• TurnContext</text>
-          <text x="445" y="197" class="sub">• run_turn(外层)</text>
-          <text x="445" y="216" class="sub">• run_sampling_request</text>
-          <text x="445" y="235" class="sub">• event_mapping</text>
-          <text x="445" y="254" class="sub">• context 组装</text>
-          <text x="390" y="277" text-anchor="middle" class="code">codex-rs/core/</text>
-          <line x1="260" y1="285" x2="130" y2="335" class="arrow" marker-end="url(#arA)"/>
-          <line x1="390" y1="285" x2="390" y2="335" class="arrow" marker-end="url(#arA)"/>
-          <line x1="520" y1="285" x2="650" y2="335" class="arrow" marker-end="url(#arA)"/>
-          <rect x="30" y="335" width="200" height="70" rx="10" class="db"/>
-          <text x="130" y="360" text-anchor="middle" class="title">Model API</text>
-          <text x="130" y="378" text-anchor="middle" class="sub">SSE / WebSocket</text>
-          <text x="130" y="396" text-anchor="middle" class="code">codex-rs/codex-api/</text>
-          <rect x="290" y="335" width="200" height="70" rx="10" class="db"/>
-          <text x="390" y="360" text-anchor="middle" class="title">Context / History</text>
-          <text x="390" y="378" text-anchor="middle" class="sub">30+ fragments · compact</text>
-          <text x="390" y="396" text-anchor="middle" class="code">core/src/context*</text>
-          <rect x="550" y="335" width="200" height="70" rx="10" class="db"/>
-          <text x="650" y="360" text-anchor="middle" class="title">Tools · Sandbox</text>
-          <text x="650" y="378" text-anchor="middle" class="sub">shell · patch · MCP</text>
-          <text x="650" y="396" text-anchor="middle" class="code">core/src/tools/ + sandbox</text>
+
+          <!-- Frontends -->
+          <rect x="30" y="35" width="200" height="55" rx="10" class="db"/>
+          <text x="130" y="58" text-anchor="middle" class="title">TUI</text>
+          <text x="130" y="78" text-anchor="middle" class="code">codex-rs/tui/</text>
+          <rect x="290" y="35" width="200" height="55" rx="10" class="db"/>
+          <text x="390" y="58" text-anchor="middle" class="title">app-server / IDE / exec</text>
+          <text x="390" y="78" text-anchor="middle" class="code">app-server · exec/</text>
+          <rect x="550" y="35" width="200" height="55" rx="10" class="db"/>
+          <text x="650" y="58" text-anchor="middle" class="title">MCP server 模式</text>
+          <text x="650" y="78" text-anchor="middle" class="code">codex-rs/mcp-server/</text>
+
+          <!-- Op ↓ (solid) arrows through belt into core top -->
+          <line x1="115" y1="90" x2="255" y2="160" class="arrow" marker-end="url(#arA)"/>
+          <line x1="378" y1="90" x2="378" y2="160" class="arrow" marker-end="url(#arA)"/>
+          <line x1="665" y1="90" x2="525" y2="160" class="arrow" marker-end="url(#arA)"/>
+          <!-- Event ↑ (dashed) arrows from core top back to frontends -->
+          <line x1="285" y1="160" x2="145" y2="90" class="arrow-dash" marker-end="url(#arAd)"/>
+          <line x1="402" y1="160" x2="402" y2="90" class="arrow-dash" marker-end="url(#arAd)"/>
+          <line x1="495" y1="160" x2="635" y2="90" class="arrow-dash" marker-end="url(#arAd)"/>
+          <!-- Arrow labels: 只标最外两列,避免与 protocol 契约带的文字打架 -->
+          <text x="170" y="105" text-anchor="middle" class="lbl-b">Op ↓</text>
+          <text x="235" y="152" text-anchor="middle" class="lbl">Event ↑</text>
+          <text x="610" y="105" text-anchor="middle" class="lbl-b">Op ↓</text>
+          <text x="545" y="152" text-anchor="middle" class="lbl">Event ↑</text>
+
+          <!-- Protocol belt: 前端 ↔ Core 的消息契约 -->
+          <rect x="30" y="112" width="720" height="26" rx="6" class="db-note"/>
+          <text x="390" y="130" text-anchor="middle" class="lbl-b">codex-rs/protocol/  ·  Op · Submission · EventMsg  —  前端↔Core 的共享词汇表</text>
+
+          <!-- Core -->
+          <rect x="180" y="160" width="420" height="150" rx="14" class="db-alt"/>
+          <text x="390" y="188" text-anchor="middle" class="title">Core · 阶段 1 主战场</text>
+          <text x="390" y="216" text-anchor="middle" class="sub"><tspan class="lbl-b">结构层</tspan>   CodexThread · Codex · Session</text>
+          <text x="390" y="240" text-anchor="middle" class="sub"><tspan class="lbl-b">状态层</tspan>   state · services · active_turn · guardian</text>
+          <text x="390" y="264" text-anchor="middle" class="sub"><tspan class="lbl-b">执行层</tspan>   run_turn · run_sampling_request · event_mapping</text>
+          <text x="390" y="295" text-anchor="middle" class="code">codex-rs/core/   —   §2 有内部结构图</text>
+
+          <!-- Core → leaves -->
+          <line x1="260" y1="310" x2="130" y2="360" class="arrow" marker-end="url(#arA)"/>
+          <line x1="390" y1="310" x2="390" y2="360" class="arrow" marker-end="url(#arA)"/>
+          <line x1="520" y1="310" x2="650" y2="360" class="arrow" marker-end="url(#arA)"/>
+
+          <!-- Leaves -->
+          <rect x="30" y="360" width="200" height="80" rx="10" class="db"/>
+          <text x="130" y="384" text-anchor="middle" class="title">Model API</text>
+          <text x="130" y="402" text-anchor="middle" class="sub">SSE / WebSocket</text>
+          <text x="130" y="422" text-anchor="middle" class="code">codex-rs/codex-api/</text>
+          <rect x="290" y="360" width="200" height="80" rx="10" class="db"/>
+          <text x="390" y="384" text-anchor="middle" class="title">Context / History</text>
+          <text x="390" y="402" text-anchor="middle" class="sub">fragments trait + 具体注入</text>
+          <text x="390" y="422" text-anchor="middle" class="code">context-fragments/ + core/src/context/</text>
+          <rect x="550" y="360" width="200" height="80" rx="10" class="db"/>
+          <text x="650" y="384" text-anchor="middle" class="title">Tools · Sandbox</text>
+          <text x="650" y="402" text-anchor="middle" class="sub">shell · patch · MCP</text>
+          <text x="650" y="422" text-anchor="middle" class="code">core/src/tools/ + sandboxing/*</text>
         </svg>
-        <div class="diagram-caption">分层架构:先建立空间感 —— 每个 actor 是哪个 crate、放在整体的哪一层</div>
+        <div class="diagram-caption">分层架构:三行结构 —— 前端消费者 · <b>protocol 契约带</b> · Core · 三大依赖。<b>Op ↓ 下发,Event ↑ 上抛</b>,双向通道就是 <code>Codex</code> 的本质。</div>
       </div>
 
       <p style="margin-top:16px; color:var(--text-soft); font-size:14px;">空间关系清楚了,再看<b>时间关系</b>——下面这张时序图展示一次 turn 里,它们之间是怎么按顺序打招呼的:</p>
@@ -839,17 +860,17 @@
           <tr>
             <td><code>Codex</code></td>
             <td>底层 I/O 原语:<b>通道包</b>(<code>tx_sub</code> + <code>rx_event</code>)+ <code>Arc&lt;Session&gt;</code>。可以被 delegate 替换。</td>
-            <td><span class="path">codex_thread.rs:3</span> / <span class="path">codex_delegate.rs:183</span></td>
+            <td><span class="path">core/src/session/mod.rs:391</span></td>
           </tr>
           <tr>
             <td><code>Session</code></td>
             <td><b>真正的 agent 状态所有者</b>——services、history、rollout、guardian、turn scheduler。</td>
-            <td><span class="path">codex_delegate.rs:53</span></td>
+            <td><span class="path">core/src/session/session.rs:28</span></td>
           </tr>
           <tr>
             <td><code>TurnContext</code></td>
             <td>每一 turn 的<b>快照配置</b>:cwd、env、sub_id、originator。逐 turn 刷新。</td>
-            <td><span class="path">codex_delegate.rs:54</span></td>
+            <td><span class="path">core/src/session/turn_context.rs:102</span></td>
           </tr>
           <tr>
             <td><code>Op</code></td>
@@ -859,7 +880,7 @@
           <tr>
             <td><code>Submission</code></td>
             <td>Op 的信封:<code>{ id, op, client_user_message_id, trace }</code>。</td>
-            <td><span class="path">codex_delegate.rs:249</span></td>
+            <td><span class="path">protocol/src/protocol.rs:161</span></td>
           </tr>
           <tr>
             <td><code>EventMsg</code></td>
@@ -876,9 +897,9 @@
 
       <div class="callout tip">最容易搞混的是 <code>Codex</code> vs <code>Session</code>:<b>Codex 是句柄(可替换),Session 是状态(唯一)</b>。delegate 就是靠"给你一个假 Codex,里面的 Session 还是 parent 的 Arc"来实现子 agent 复用 parent 审批 UX 的。</div>
 
-      <!-- 对象模型图 -->
+      <!-- Core 内部结构图 -->
       <div class="diagram-wrap">
-        <svg class="diag-svg" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" aria-label="对象模型">
+        <svg class="diag-svg" viewBox="0 0 820 640" xmlns="http://www.w3.org/2000/svg" aria-label="Core 内部结构">
           <defs>
             <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
               <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
@@ -887,31 +908,109 @@
               <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b8168"/>
             </marker>
           </defs>
-          <rect x="30" y="70" width="180" height="100" rx="12" class="db"/>
-          <text x="120" y="98" text-anchor="middle" class="title">CodexThread</text>
-          <text x="120" y="118" text-anchor="middle" class="sub">用户侧句柄</text>
-          <text x="120" y="136" text-anchor="middle" class="sub">TUI / app-server 持有</text>
-          <text x="120" y="156" text-anchor="middle" class="code">codex_thread.rs:160</text>
-          <line x1="215" y1="120" x2="270" y2="120" class="arrow" marker-end="url(#ar1)"/>
-          <text x="242" y="110" text-anchor="middle" class="lbl">owns</text>
-          <rect x="275" y="70" width="170" height="100" rx="12" class="db-alt"/>
-          <text x="360" y="98" text-anchor="middle" class="title">Codex</text>
-          <text x="360" y="118" text-anchor="middle" class="sub">通道包 · 可替换</text>
-          <text x="360" y="136" text-anchor="middle" class="sub">tx_sub · rx_event</text>
-          <text x="360" y="156" text-anchor="middle" class="code">codex_thread.rs:3</text>
-          <line x1="450" y1="120" x2="510" y2="120" class="arrow" marker-end="url(#ar1)"/>
-          <text x="480" y="110" text-anchor="middle" class="lbl">Arc</text>
-          <rect x="515" y="70" width="180" height="100" rx="12" class="db"/>
-          <text x="605" y="98" text-anchor="middle" class="title">Session</text>
-          <text x="605" y="118" text-anchor="middle" class="sub">状态所有者 · 唯一</text>
-          <text x="605" y="136" text-anchor="middle" class="sub">history · rollout · guardian</text>
-          <text x="605" y="156" text-anchor="middle" class="code">codex_delegate.rs:53</text>
-          <rect x="265" y="200" width="190" height="46" rx="8" class="db-note"/>
-          <text x="360" y="220" text-anchor="middle" class="sub" font-style="italic">delegate 用 proxy channels</text>
-          <text x="360" y="236" text-anchor="middle" class="sub" font-style="italic">"劫持"这个 Codex 就能造子 agent</text>
-          <line x1="360" y1="200" x2="360" y2="175" class="arrow-dash" marker-end="url(#ar1d)"/>
+
+          <!-- ── L1 · 句柄 → 通道 → 状态 ── -->
+          <text x="30" y="22" class="lbl-b">L1 · 结构层  —  谁拥有谁</text>
+          <rect x="40" y="35" width="200" height="95" rx="12" class="db"/>
+          <text x="140" y="60" text-anchor="middle" class="title">CodexThread</text>
+          <text x="140" y="80" text-anchor="middle" class="sub">用户侧句柄</text>
+          <text x="140" y="98" text-anchor="middle" class="sub">TUI / app-server 持有</text>
+          <text x="140" y="118" text-anchor="middle" class="code">codex_thread.rs:160</text>
+          <line x1="245" y1="82" x2="305" y2="82" class="arrow" marker-end="url(#ar1)"/>
+          <text x="275" y="72" text-anchor="middle" class="lbl">owns</text>
+          <rect x="310" y="35" width="200" height="95" rx="12" class="db-alt"/>
+          <text x="410" y="60" text-anchor="middle" class="title">Codex</text>
+          <text x="410" y="80" text-anchor="middle" class="sub">通道包 · 可替换</text>
+          <text x="410" y="98" text-anchor="middle" class="sub">tx_sub · rx_event · Arc&lt;Session&gt;</text>
+          <text x="410" y="118" text-anchor="middle" class="code">session/mod.rs:391</text>
+          <line x1="515" y1="82" x2="575" y2="82" class="arrow" marker-end="url(#ar1)"/>
+          <text x="545" y="72" text-anchor="middle" class="lbl">Arc</text>
+          <rect x="580" y="35" width="200" height="95" rx="12" class="db"/>
+          <text x="680" y="60" text-anchor="middle" class="title">Session</text>
+          <text x="680" y="80" text-anchor="middle" class="sub">状态所有者 · 唯一</text>
+          <text x="680" y="98" text-anchor="middle" class="sub">agent 逻辑真正的家</text>
+          <text x="680" y="118" text-anchor="middle" class="code">session/session.rs:28</text>
+
+          <!-- Session 向下展开 -->
+          <line x1="680" y1="130" x2="680" y2="160" class="arrow" marker-end="url(#ar1)"/>
+          <text x="695" y="150" class="lbl">contains</text>
+
+          <!-- ── L2 · Session 内部字段 ── -->
+          <text x="30" y="182" class="lbl-b">L2 · 状态层  —  Session 里装了什么</text>
+          <rect x="40" y="195" width="740" height="200" rx="14" class="db-note"/>
+
+          <!-- state 大盒 -->
+          <rect x="60" y="215" width="330" height="165" rx="10" class="db"/>
+          <text x="225" y="238" text-anchor="middle" class="title">state : Mutex&lt;SessionState&gt;</text>
+          <text x="225" y="256" text-anchor="middle" class="sub">可变状态 · 锁保护</text>
+          <text x="80" y="282" class="sub">• history : ContextManager(消息历史)</text>
+          <text x="80" y="302" class="sub">• session_configuration(启动配置快照)</text>
+          <text x="80" y="322" class="sub">• additional_context(动态注入)</text>
+          <text x="80" y="342" class="sub">• latest_rate_limits · auto_compact_window</text>
+          <text x="225" y="368" text-anchor="middle" class="code">state/session.rs:26</text>
+
+          <!-- services 大盒 -->
+          <rect x="410" y="215" width="350" height="165" rx="10" class="db"/>
+          <text x="585" y="238" text-anchor="middle" class="title">services : SessionServices</text>
+          <text x="585" y="256" text-anchor="middle" class="sub">依赖容器 · 无锁共享</text>
+          <text x="430" y="282" class="sub">• ModelClient(→ Model API)</text>
+          <text x="430" y="302" class="sub">• McpManager · UnifiedExec(→ Tools)</text>
+          <text x="430" y="322" class="sub">• Hooks · ExecPolicy · NetworkApproval</text>
+          <text x="430" y="342" class="sub">• ThreadStore · rollout_thread_trace(持久化)</text>
+          <text x="585" y="368" text-anchor="middle" class="code">state/service.rs:49</text>
+
+          <!-- Session 其它字段(小标签) -->
+          <text x="40" y="418" class="lbl-b">Session 其它直属字段:</text>
+          <rect x="200" y="405" width="130" height="24" rx="6" class="db"/>
+          <text x="265" y="421" text-anchor="middle" class="sub">active_turn</text>
+          <rect x="340" y="405" width="180" height="24" rx="6" class="db"/>
+          <text x="430" y="421" text-anchor="middle" class="sub">guardian_review_session</text>
+          <rect x="530" y="405" width="110" height="24" rx="6" class="db"/>
+          <text x="585" y="421" text-anchor="middle" class="sub">input_queue</text>
+          <rect x="650" y="405" width="130" height="24" rx="6" class="db"/>
+          <text x="715" y="421" text-anchor="middle" class="sub">tx_event / status</text>
+
+          <!-- L2 → L3 -->
+          <line x1="410" y1="445" x2="410" y2="475" class="arrow" marker-end="url(#ar1)"/>
+          <text x="425" y="465" class="lbl">每收到一个 Op,派生一次</text>
+
+          <!-- ── L3 · 每 turn 的执行栈 ── -->
+          <text x="30" y="497" class="lbl-b">L3 · 执行层  —  一次 turn 走过的函数(横向 = 调用链)</text>
+          <rect x="30" y="510" width="180" height="70" rx="10" class="db-alt"/>
+          <text x="120" y="533" text-anchor="middle" class="title">TurnContext</text>
+          <text x="120" y="551" text-anchor="middle" class="sub">快照:cwd·env·sub_id</text>
+          <text x="120" y="571" text-anchor="middle" class="code">session/turn_context.rs:102</text>
+          <line x1="212" y1="545" x2="245" y2="545" class="arrow" marker-end="url(#ar1)"/>
+          <text x="228" y="537" text-anchor="middle" class="lbl">传入</text>
+
+          <rect x="248" y="510" width="180" height="70" rx="10" class="db"/>
+          <text x="338" y="533" text-anchor="middle" class="title">run_turn(外层 loop)</text>
+          <text x="338" y="551" text-anchor="middle" class="sub">compact · injections · 循环调用</text>
+          <text x="338" y="571" text-anchor="middle" class="code">session/turn.rs:142</text>
+          <line x1="430" y1="545" x2="463" y2="545" class="arrow" marker-end="url(#ar1)"/>
+          <text x="446" y="537" text-anchor="middle" class="lbl">调用</text>
+
+          <rect x="466" y="510" width="200" height="70" rx="10" class="db"/>
+          <text x="566" y="533" text-anchor="middle" class="title">run_sampling_request</text>
+          <text x="566" y="551" text-anchor="middle" class="sub">内层 loop · 消费 SSE 流</text>
+          <text x="566" y="571" text-anchor="middle" class="code">session/turn.rs:1072</text>
+          <line x1="668" y1="545" x2="701" y2="545" class="arrow" marker-end="url(#ar1)"/>
+          <text x="684" y="537" text-anchor="middle" class="lbl">映射</text>
+
+          <rect x="704" y="510" width="106" height="70" rx="10" class="db"/>
+          <text x="757" y="533" text-anchor="middle" class="title">event_mapping</text>
+          <text x="757" y="551" text-anchor="middle" class="sub">SSE 帧 → EventMsg</text>
+          <text x="757" y="571" text-anchor="middle" class="code">event_mapping.rs</text>
+
+          <!-- 反向依赖注释:执行层 → 用 services / state -->
+          <line x1="338" y1="510" x2="338" y2="437" class="arrow-dash" marker-end="url(#ar1d)"/>
+          <text x="348" y="475" class="lbl" font-style="italic">读写 state · 借 services 的 ModelClient / Tools</text>
+
+          <!-- delegate 注释 -->
+          <rect x="40" y="605" width="740" height="28" rx="6" class="db-note"/>
+          <text x="410" y="623" text-anchor="middle" class="sub" font-style="italic">delegate 子 agent = 换一个假 Codex,里面的 Arc&lt;Session&gt; 还是 parent 的 —— 所以子 agent 天然共享审批 UX 与持久化</text>
         </svg>
-        <div class="diagram-caption">对象模型:三层职责清晰,delegate 通过替换中间层实现子 agent</div>
+        <div class="diagram-caption">Core 内部结构:<b>三层职责</b> —— 句柄层(所有权链) · 状态层(Session 拆开)· 执行层(一次 turn 的函数栈)</div>
       </div>
     </section>
 
