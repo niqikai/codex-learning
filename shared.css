@@ -533,10 +533,10 @@ code {
 html[data-theme="sage"] .sticky-diagram {
   box-shadow: 0 6px 20px -12px rgba(60,80,40,0.28);
 }
-.sticky-diagram .diag-svg { max-height: 36vh; }
+.sticky-diagram .diag-svg { max-height: 55vh; }
 @media (max-width: 900px) {
   .sticky-diagram { top: 72px; }
-  .sticky-diagram .diag-svg { max-height: 32vh; }
+  .sticky-diagram .diag-svg { max-height: 45vh; }
 }
 
 /* Seq-step keyboard focus */
