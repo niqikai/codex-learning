@@ -201,7 +201,7 @@
         </svg>
         <div class="diagram-caption">一次 turn 的 9 步时序 · 从上往下 = 时间流逝 · 编号与下方 flow-step 卡片一一对应</div>
         <div class="flow-controls">
-          <span class="hint">👆 点击时序图 ①-⑨ 展开卡片 · 已展开 <b class="count-num">0</b> / 9</span>
+          <span class="hint">👆 点击时序图 ①-⑨ 切换步骤详情 · 已展开 <b class="count-num">0</b> / 9</span>
           <button class="flow-toggle" type="button" aria-expanded="false" aria-label="全部展开或收起">展开全部</button>
         </div>
       </div>
@@ -1128,20 +1128,35 @@ Your default personality and tone is concise, direct, and friendly.
   function revealStep(n) {
     const card = document.getElementById('step-' + n);
     if (!card) return;
-    if (!turnSplit.classList.contains('show-all')) {
-      card.classList.add('revealed');
-      updateFlowArrows();
-      refreshState();
-    }
-    // Scroll card into view just below the sticky diagram (not covered by it)
-    requestAnimationFrame(() => {
-      const sticky = document.querySelector('.sticky-diagram');
-      const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : 76;
-      const cardTop = card.getBoundingClientRect().top;
-      const delta = cardTop - stickyBottom - 16;
-      if (Math.abs(delta) > 4) window.scrollBy({ top: delta, behavior: 'smooth' });
-      pulseCard(card);
+
+    // 单卡模式:先关掉 show-all,隐藏所有其他卡片
+    turnSplit.classList.remove('show-all');
+    document.querySelectorAll('.turn-split .flow-step.revealed').forEach(c => {
+      if (c === card) return;
+      clearTimeout(c._flashTimer);
+      c._flashTimer = null;
+      c.classList.remove('revealed', 'hover-highlight', 'flash');
     });
+
+    const wasAlreadyRevealed = card.classList.contains('revealed');
+    card.classList.add('revealed');
+    updateFlowArrows();
+    refreshState();
+    pulseCard(card);
+
+    // 只在首次展开时滚动一下,让卡片落到 sticky 下方;
+    // 已经在原位则不动屏幕,避免跳来跳去
+    if (!wasAlreadyRevealed) {
+      requestAnimationFrame(() => {
+        const sticky = document.querySelector('.sticky-diagram');
+        const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : 76;
+        const cardTop = card.getBoundingClientRect().top;
+        const delta = cardTop - stickyBottom - 16;
+        if (delta > 4 || delta < -60) {
+          window.scrollBy({ top: delta, behavior: 'smooth' });
+        }
+      });
+    }
   }
 
   document.querySelectorAll('.seq-step').forEach(el => {
