@@ -451,21 +451,14 @@ code {
   margin: -3px 0 -3px;
 }
 
-/* --- Turn-split · sticky diagram · seq hint ------------------ */
+/* --- Turn-split · stacked · sticky diagram + cards below ------ */
 .turn-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+  display: block;
   margin: 18px 0 4px;
 }
+.turn-split > .diagram-wrap { margin: 0 0 12px; }
 .turn-split > .flow { margin: 0; }
-.turn-split .flow-step { font-size: 13.5px; padding: 10px 12px 10px 46px; }
-.turn-split .flow-step::before { width: 24px; height: 24px; left: 10px; font-size: 12px; }
-.turn-split .flow-step .flow-file { font-size: 11px; }
-@media (max-width: 900px) {
-  .turn-split { grid-template-columns: 1fr; }
-}
+
 .sticky-diagram {
   position: sticky;
   top: 76px;
@@ -476,9 +469,9 @@ code {
 html[data-theme="sage"] .sticky-diagram {
   box-shadow: 0 6px 20px -12px rgba(60,80,40,0.28);
 }
-.sticky-diagram .diag-svg { max-height: 55vh; }
+.sticky-diagram .diag-svg { max-height: 42vh; }
 .sticky-diagram::after {
-  content: "↕ 时序图始终可见 · hover / 点击编号联动右侧卡片";
+  content: "↕ 时序图始终可见 · hover / 点击编号联动下方卡片";
   display: block;
   text-align: center;
   font-size: 11.5px;
@@ -488,7 +481,7 @@ html[data-theme="sage"] .sticky-diagram {
 }
 @media (max-width: 900px) {
   .sticky-diagram { top: 72px; }
-  .sticky-diagram .diag-svg { max-height: 42vh; }
+  .sticky-diagram .diag-svg { max-height: 38vh; }
 }
 .seq-hint {
   display: inline-flex; align-items: center; gap: 6px;
