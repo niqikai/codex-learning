@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段 1 · Agent 骨架 — Codex 学习路径</title>
+<style>
+  :root {
+    --bg: #f5f1e8;
+    --bg-2: #ede7d9;
+    --panel: #fbf8f1;
+    --panel-hover: #fdfbf5;
+    --border: #e0d8c4;
+    --border-strong: #cbc0a4;
+    --text: #3a352a;
+    --text-soft: #5c5443;
+    --muted: #8b8168;
+    --accent: #7a8b4a;
+    --accent-soft: #a8b876;
+    --accent-bg: #eef1de;
+    --accent-2: #8b6f47;
+    --accent-2-bg: #f2e9d8;
+    --warn: #c48a3e;
+    --warn-bg: #f7ecd6;
+    --danger: #b0553a;
+    --danger-bg: #f5dcd0;
+    --code-bg: #ece4cf;
+    --code-text: #5c4a2a;
+    --path-bg: #e5ecd9;
+    --path-text: #4d5f30;
+    --terminal-bg: #2a2620;
+    --terminal-text: #e8ddc0;
+    --terminal-prompt: #a8b876;
+    --terminal-comment: #8a7f60;
+    --shadow: 0 1px 2px rgba(90,70,30,0.04), 0 4px 12px rgba(90,70,30,0.06);
+    --shadow-hover: 0 2px 6px rgba(90,70,30,0.08), 0 12px 28px rgba(90,70,30,0.10);
+    --radius: 14px;
+  }
+  html[data-theme="sage"] {
+    --bg: #eef2e6; --bg-2: #e3ead6; --panel: #f6f9ef; --panel-hover: #f9fbf3;
+    --border: #d4dcc0; --border-strong: #b8c399;
+    --text: #2f3a2a; --text-soft: #4d5942; --muted: #7a8467;
+    --accent: #6b8e4e; --accent-soft: #99b478; --accent-bg: #e2ecd3;
+    --accent-2: #7a6a3f; --accent-2-bg: #ede4cd;
+    --code-bg: #e0e8d0; --code-text: #3e4a2e;
+    --path-bg: #d9e6c9; --path-text: #3d5028;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75; font-size: 15.5px;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245,241,232,0.85);
+    backdrop-filter: saturate(150%) blur(10px);
+    -webkit-backdrop-filter: saturate(150%) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  html[data-theme="sage"] .topbar { background: rgba(238,242,230,0.85); }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .brand {
+    font-weight: 700; letter-spacing: 0.3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-bg);
+  }
+  .back-link {
+    color: var(--text-soft); text-decoration: none;
+    font-size: 13.5px; padding: 6px 12px;
+    border-radius: 999px; border: 1px solid var(--border);
+    background: var(--panel); transition: all 0.15s;
+  }
+  .back-link:hover { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-soft); }
+  .progress-bar {
+    flex: 1; height: 6px; background: var(--bg-2);
+    border-radius: 999px; overflow: hidden;
+    margin: 0 8px; max-width: 300px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+    border-radius: 999px; transition: width 0.35s ease;
+  }
+  .progress-label { font-size: 12.5px; color: var(--muted); min-width: 90px; text-align: right; }
+  .theme-btns { display: flex; gap: 6px; }
+  .theme-btn {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text-soft);
+    padding: 6px 12px; border-radius: 999px;
+    cursor: pointer; font-size: 12.5px; transition: all 0.15s;
+  }
+  .theme-btn:hover { background: var(--panel-hover); border-color: var(--border-strong); }
+  .theme-btn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-soft); }
+
+  .layout {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 220px 1fr;
+    gap: 40px; padding: 32px 24px 80px;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 20px; }
+    .sidebar { position: static !important; }
+  }
+
+  .sidebar {
+    position: sticky; top: 80px; align-self: start;
+    max-height: calc(100vh - 100px); overflow-y: auto;
+    padding-right: 4px;
+  }
+  .toc-title {
+    font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px 12px; font-weight: 700;
+  }
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li a {
+    display: block; padding: 7px 12px;
+    color: var(--text-soft); text-decoration: none;
+    border-left: 2px solid transparent;
+    font-size: 13.5px; transition: all 0.15s;
+    border-radius: 0 6px 6px 0;
+  }
+  .toc li a:hover { background: var(--panel); color: var(--text); }
+  .toc li a.active {
+    color: var(--accent); border-left-color: var(--accent);
+    background: var(--accent-bg); font-weight: 600;
+  }
+
+  header.hero { margin-bottom: 28px; }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--muted); margin-bottom: 12px;
+  }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--accent); }
+  .stage-tag {
+    display: inline-block;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  header.hero h1 {
+    font-size: 32px; margin: 0 0 8px; letter-spacing: -0.3px;
+  }
+  header.hero .sub {
+    color: var(--text-soft); margin: 0; font-size: 15.5px;
+    max-width: 640px;
+  }
+
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px; margin-bottom: 18px;
+    box-shadow: var(--shadow); scroll-margin-top: 80px;
+  }
+  .section-head {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 14px;
+  }
+  .section-badge {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--accent-bg); color: var(--accent);
+    font-weight: 700; font-size: 15px; flex-shrink: 0;
+  }
+  .section h2 { margin: 0; font-size: 20px; letter-spacing: -0.2px; flex: 1; }
+  .section h3 {
+    margin: 22px 0 10px;
+    font-size: 14px; color: var(--accent-2);
+    letter-spacing: 0.4px; text-transform: uppercase; font-weight: 700;
+  }
+  .section p { margin: 8px 0; }
+  .section ul { margin: 6px 0; padding-left: 22px; }
+  .section li { margin: 4px 0; }
+
+  code {
+    background: var(--code-bg);
+    padding: 1.5px 7px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.8px; color: var(--code-text);
+  }
+  .path {
+    background: var(--path-bg); color: var(--path-text);
+    padding: 1.5px 8px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; cursor: pointer; transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .path:hover { background: var(--accent-bg); border-color: var(--accent-soft); }
+  .path.copied { background: var(--accent); color: white; }
+  .path.copied::after { content: " ✓"; }
+
+  .terminal {
+    background: var(--terminal-bg); color: var(--terminal-text);
+    padding: 14px 16px 14px 18px; border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px; line-height: 1.6;
+    margin: 12px 0; position: relative; overflow-x: auto;
+  }
+  .terminal-head {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dot.r { background: #d05f5f; }
+  .term-dot.y { background: #d1a447; }
+  .term-dot.g { background: #6b9c5a; }
+  .term-title {
+    margin-left: 8px; font-size: 11.5px; color: var(--terminal-comment);
+    letter-spacing: 0.3px;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 12px;
+    background: rgba(255,255,255,0.06); color: var(--terminal-text);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 11.5px; cursor: pointer; transition: all 0.15s;
+    opacity: 0; font-family: inherit;
+  }
+  .terminal:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { background: rgba(255,255,255,0.12); }
+  .copy-btn.done { background: rgba(122,139,74,0.4); color: #d4e3a3; }
+  .term-line { white-space: pre; }
+  .term-prompt { color: var(--terminal-prompt); }
+  .term-comment { color: var(--terminal-comment); font-style: italic; }
+
+  /* Rust 代码块(和 terminal 类似但带 Rust 语义颜色) */
+  .rust-block {
+    background: #2a2620; color: #e8ddc0;
+    padding: 14px 16px; border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.55;
+    margin: 12px 0; overflow-x: auto;
+    position: relative;
+  }
+  .rust-head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--terminal-comment);
+    margin-bottom: 8px; letter-spacing: 0.3px;
+  }
+  .rust-head::before {
+    content: "🦀"; font-size: 12px;
+  }
+  .rust-block pre {
+    margin: 0; white-space: pre; font-family: inherit;
+  }
+  .rk { color: #d6a678; }
+  .rs { color: #b3c98a; }
+  .rc { color: #8a7f60; font-style: italic; }
+  .rf { color: #a8c8e0; }
+  .rn { color: #d8b478; }
+
+  /* Diagrams */
+  .diagram-wrap {
+    margin: 18px 0;
+    padding: 18px 12px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  .diagram-caption {
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+    margin-top: 8px;
+    font-style: italic;
+  }
+  .diag-svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Microsoft YaHei", sans-serif;
+  }
+  .diag-svg .db { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+  .diag-svg .db-alt { fill: var(--accent-bg); stroke: var(--accent-2); stroke-width: 2; }
+  .diag-svg .db-warn { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 2; }
+  .diag-svg .db-note {
+    fill: var(--bg-2); stroke: var(--border-strong);
+    stroke-width: 1; stroke-dasharray: 5 4;
+  }
+  .diag-svg .db-outer {
+    fill: none; stroke: var(--accent-soft);
+    stroke-width: 2; stroke-dasharray: 6 4;
+  }
+  .diag-svg .title { font-weight: 700; font-size: 14px; fill: var(--text); }
+  .diag-svg .sub { font-size: 11.5px; fill: var(--muted); }
+  .diag-svg .code {
+    font-size: 10.5px; fill: var(--path-text);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .diag-svg .lbl { font-size: 11px; fill: var(--muted); }
+  .diag-svg .lbl-b { font-size: 12.5px; font-weight: 600; fill: var(--text-soft); }
+  .diag-svg .arrow { stroke: var(--accent-2); stroke-width: 2; fill: none; }
+  .diag-svg .arrow-dash {
+    stroke: var(--muted); stroke-width: 1.5; fill: none;
+    stroke-dasharray: 5 3;
+  }
+  .diag-svg .arrow-warn { stroke: var(--warn); stroke-width: 2; fill: none; }
+  .diag-svg .seq-step { cursor: pointer; }
+  .diag-svg .seq-step text { transition: fill 0.15s, font-weight 0.15s; }
+  .diag-svg .seq-step:hover text,
+  .diag-svg .seq-step.active text { fill: var(--accent); font-weight: 700; }
+  .diag-svg .seq-step:hover line,
+  .diag-svg .seq-step.active line,
+  .diag-svg .seq-step:hover path.arrow,
+  .diag-svg .seq-step.active path.arrow {
+    stroke: var(--accent);
+    stroke-width: 3;
+  }
+  .diag-svg .seq-step:hover line.arrow-dash,
+  .diag-svg .seq-step.active line.arrow-dash {
+    stroke: var(--accent);
+  }
+  .flow-step { transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.2s; }
+  .flow-step.hover-highlight,
+  .flow-step.flash {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    transform: translateX(4px);
+    box-shadow: -4px 0 0 var(--accent);
+  }
+  .flow-step.flash { animation: flowFlash 1.4s ease; }
+  @keyframes flowFlash {
+    0%   { background: var(--accent); color: white; }
+    30%  { background: var(--accent-bg); color: var(--text); }
+    100% { background: var(--accent-bg); color: var(--text); }
+  }
+  /* 左右两栏:时序图(左,sticky)+ 流程卡片(右,自然滚动)*/
+  .turn-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin: 18px 0 4px;
+  }
+  .turn-split > .flow { margin: 0; }
+  .turn-split .flow-step { font-size: 13.5px; padding: 10px 12px 10px 46px; }
+  .turn-split .flow-step::before { width: 24px; height: 24px; left: 10px; font-size: 12px; }
+  .turn-split .flow-step .flow-file { font-size: 11px; }
+  @media (max-width: 900px) {
+    .turn-split { grid-template-columns: 1fr; }
+  }
+
+  /* 时序图 sticky:滚动到流程卡片时保持可见,让联动始终有效 */
+  .sticky-diagram {
+    position: sticky;
+    top: 76px;
+    z-index: 5;
+    background: var(--bg);
+    box-shadow: 0 6px 20px -12px rgba(90,70,30,0.28);
+  }
+  html[data-theme="sage"] .sticky-diagram {
+    box-shadow: 0 6px 20px -12px rgba(60,80,40,0.28);
+  }
+  .sticky-diagram .diag-svg { max-height: 55vh; }
+  .sticky-diagram::after {
+    content: "↕ 时序图始终可见 · hover / 点击编号联动右侧卡片";
+    display: block;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding-top: 4px;
+    letter-spacing: 0.2px;
+  }
+  @media (max-width: 900px) {
+    .sticky-diagram { top: 72px; }
+    .sticky-diagram .diag-svg { max-height: 42vh; }
+  }
+
+  .seq-hint {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-2-bg); color: var(--accent-2);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12.5px; margin: 8px 0 0;
+  }
+
+  .diag-svg .code-inner {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    fill: var(--text-soft);
+  }
+
+  .callout {
+    padding: 12px 16px; border-radius: 8px;
+    margin: 14px 0; font-size: 14px;
+    border-left: 3px solid;
+  }
+  .callout.goal { background: var(--accent-bg); border-color: var(--accent); }
+  .callout.goal::before { content: "🎯 "; margin-right: 4px; }
+  .callout.tip { background: var(--warn-bg); border-color: var(--warn); color: var(--text-soft); }
+  .callout.tip::before { content: "💡 "; margin-right: 4px; }
+  .callout.warn { background: var(--danger-bg); border-color: var(--danger); color: #7a3320; }
+  .callout.warn::before { content: "⚠️ "; margin-right: 4px; }
+  .callout.info { background: var(--accent-2-bg); border-color: var(--accent-2); }
+  .callout.info::before { content: "📖 "; margin-right: 4px; }
+
+  .tabs {
+    display: flex; gap: 4px;
+    border-bottom: 1px solid var(--border); margin: 16px 0 0;
+  }
+  .tab {
+    padding: 8px 16px; cursor: pointer;
+    color: var(--text-soft); font-size: 14px;
+    border: 1px solid transparent; border-bottom: none;
+    border-radius: 8px 8px 0 0; transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); background: var(--bg-2); }
+  .tab.active {
+    background: var(--panel); color: var(--accent);
+    border-color: var(--border); border-bottom-color: var(--panel);
+    font-weight: 600;
+  }
+  .tab-panel { display: none; padding-top: 12px; }
+  .tab-panel.active { display: block; }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 12px 0; background: var(--bg);
+    border-radius: 8px; overflow: hidden;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 12px; text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-2); font-weight: 700; color: var(--text);
+    font-size: 12.5px; letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  tr:last-child td { border-bottom: none; }
+  td code { font-size: 12px; }
+
+  .checklist { list-style: none; padding: 0; margin: 12px 0; }
+  .checklist li {
+    padding: 10px 12px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 6px; cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .checklist li:hover { background: var(--panel-hover); border-color: var(--border-strong); }
+  .checklist li.done {
+    background: var(--accent-bg); border-color: var(--accent-soft);
+    text-decoration: line-through; color: var(--muted);
+  }
+  .check-box {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border-strong);
+    border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--panel); transition: all 0.15s;
+  }
+  .checklist li.done .check-box {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .checklist li.done .check-box::after {
+    content: "✓"; color: white; font-size: 13px; font-weight: 700;
+  }
+
+  .iso-details {
+    margin: 10px 0; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--bg);
+    overflow: hidden;
+  }
+  .iso-details[open] { border-color: var(--border-strong); background: var(--panel); }
+  .iso-details summary {
+    padding: 11px 14px; cursor: pointer;
+    font-weight: 600; font-size: 13.5px;
+    color: var(--accent-2);
+    list-style: none;
+    display: flex; align-items: center; gap: 10px;
+    user-select: none; transition: background 0.15s;
+  }
+  .iso-details summary::-webkit-details-marker { display: none; }
+  .iso-details summary::before {
+    content: "▸"; color: var(--muted); font-size: 11px;
+    transition: transform 0.2s; flex-shrink: 0;
+  }
+  .iso-details[open] summary::before { transform: rotate(90deg); }
+  .iso-details summary:hover { background: var(--panel-hover); }
+  .iso-details summary .iso-tag {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    color: var(--muted); background: var(--bg-2);
+    padding: 2px 8px; border-radius: 999px;
+    text-transform: none; letter-spacing: 0;
+  }
+  .iso-details .details-body {
+    padding: 4px 16px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  /* Flow 图 */
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .flow-step {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px 12px 50px;
+    position: relative;
+    font-size: 14px;
+  }
+  .flow-step::before {
+    content: attr(data-idx);
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    width: 26px; height: 26px;
+    background: var(--accent);
+    color: white; font-weight: 700; font-size: 13px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flow-step .flow-file {
+    display: block; margin-top: 4px;
+    font-family: ui-monospace, monospace; font-size: 12px;
+    color: var(--path-text); background: var(--path-bg);
+    padding: 2px 8px; border-radius: 5px;
+    width: fit-content;
+  }
+  .flow-arrow {
+    text-align: center;
+    color: var(--muted); font-size: 14px;
+    line-height: 0.5;
+    margin: -3px 0 -3px;
+  }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg);
+    padding: 10px 20px; border-radius: 999px;
+    font-size: 13.5px; opacity: 0; pointer-events: none;
+    transition: all 0.25s; z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .to-top {
+    position: fixed; right: 24px; bottom: 24px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text-soft); cursor: pointer;
+    opacity: 0; pointer-events: none;
+    transition: all 0.25s;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .to-top:hover { background: var(--accent-bg); color: var(--accent); }
+  .to-top.show { opacity: 1; pointer-events: auto; }
+
+  footer {
+    margin-top: 40px; color: var(--muted);
+    font-size: 13px; text-align: center;
+  }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>阶段 1 · Agent 骨架</span>
+    </div>
+    <a class="back-link" href="index.html">← 返回总路径</a>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 8</div>
+    <div class="theme-btns">
+      <button class="theme-btn active" data-theme="warm">米白</button>
+      <button class="theme-btn" data-theme="sage">松绿</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="toc-title">本页导航</div>
+    <ul class="toc" id="toc">
+      <li><a href="#why">为什么先啃骨架</a></li>
+      <li><a href="#flow">1️⃣ 一次 Turn 的全景</a></li>
+      <li><a href="#types">2️⃣ 核心类型速查</a></li>
+      <li><a href="#loop">3️⃣ 两层循环的秘密</a></li>
+      <li><a href="#vocab">4️⃣ Op / Event 词汇表</a></li>
+      <li><a href="#tool">5️⃣ 工具调用分派</a></li>
+      <li><a href="#prompt">6️⃣ 系统 Prompt 拆解</a></li>
+      <li><a href="#context">7️⃣ 上下文管理</a></li>
+      <li><a href="#experiment">8️⃣ 亲手实验</a></li>
+      <li><a href="#exit">9️⃣ 出关标准</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="breadcrumb">
+        <a href="index.html">Codex 学习路径</a> <span>›</span> <span>阶段 1</span>
+      </div>
+      <span class="stage-tag">STAGE 1</span>
+      <h1>Agent 骨架:一次对话怎么跑完</h1>
+      <p class="sub">Coding agent 的心脏是一个循环:<b>模型输出 → 解析工具调用 → 执行 → 把结果喂回模型</b>。这一阶段拆解 Codex 是怎么把这句话变成 5000 行 Rust 代码的。</p>
+    </header>
+
+    <section class="section" id="why" data-stage="why">
+      <div class="section-head">
+        <div class="section-badge">?</div>
+        <h2>为什么先啃骨架</h2>
+      </div>
+      <p>Codex 的高级功能(多 agent、沙箱、MCP、审批)都是<b>挂在这个骨架上</b>的。骨架看不清,后面每一层都会像"知道有,但不知道怎么串起来"。</p>
+      <p>这一阶段的目标不是记住每个函数名,而是能<b>亲口讲清楚一次 turn 的完整链路</b>——从你按下回车到 agent 说完最后一句话,中间发生了什么。</p>
+      <div class="callout warn">进入本阶段前请先完成 <a href="stage-0.html" style="color:var(--accent);font-weight:600;">阶段 0</a>,并用 <code>codex-dev</code>(源码编译版)。本阶段起我们会在代码里加 <code>tracing::info!</code> 观察内部行为——生产二进制没法做。</div>
+    </section>
+
+    <!-- ============ FLOW ============ -->
+    <section class="section" id="flow" data-stage="flow">
+      <div class="section-head">
+        <div class="section-badge">1</div>
+        <h2>一次 Turn 的全景</h2>
+      </div>
+      <div class="callout goal">目标:看完能画出这张流程图,并说出每一步对应哪个文件的哪个函数。</div>
+
+      <!-- 架构总览图:先看空间关系,再看时间关系 -->
+      <div class="diagram-wrap">
+        <svg class="diag-svg" viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg" aria-label="Codex 分层架构总览">
+          <defs>
+            <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
+            </marker>
+          </defs>
+          <text x="390" y="20" text-anchor="middle" class="title">前端 · 消费 EventMsg,发送 Op</text>
+          <rect x="30" y="35" width="200" height="60" rx="10" class="db"/>
+          <text x="130" y="60" text-anchor="middle" class="title">TUI</text>
+          <text x="130" y="80" text-anchor="middle" class="code">codex-rs/tui/</text>
+          <rect x="290" y="35" width="200" height="60" rx="10" class="db"/>
+          <text x="390" y="60" text-anchor="middle" class="title">app-server / IDE</text>
+          <text x="390" y="80" text-anchor="middle" class="code">codex-rs/app-server/</text>
+          <rect x="550" y="35" width="200" height="60" rx="10" class="db"/>
+          <text x="650" y="60" text-anchor="middle" class="title">MCP server 模式</text>
+          <text x="650" y="80" text-anchor="middle" class="code">codex-rs/mcp-server/</text>
+          <line x1="130" y1="95" x2="290" y2="140" class="arrow" marker-end="url(#arA)"/>
+          <line x1="390" y1="95" x2="390" y2="140" class="arrow" marker-end="url(#arA)"/>
+          <line x1="650" y1="95" x2="490" y2="140" class="arrow" marker-end="url(#arA)"/>
+          <rect x="180" y="145" width="420" height="140" rx="14" class="db-alt"/>
+          <text x="390" y="170" text-anchor="middle" class="title">Core · 阶段 1 主战场</text>
+          <text x="255" y="197" class="sub">• CodexThread(句柄)</text>
+          <text x="255" y="216" class="sub">• Codex(通道包)</text>
+          <text x="255" y="235" class="sub">• Session(状态)</text>
+          <text x="255" y="254" class="sub">• TurnContext</text>
+          <text x="445" y="197" class="sub">• run_turn(外层)</text>
+          <text x="445" y="216" class="sub">• run_sampling_request</text>
+          <text x="445" y="235" class="sub">• event_mapping</text>
+          <text x="445" y="254" class="sub">• context 组装</text>
+          <text x="390" y="277" text-anchor="middle" class="code">codex-rs/core/</text>
+          <line x1="260" y1="285" x2="130" y2="335" class="arrow" marker-end="url(#arA)"/>
+          <line x1="390" y1="285" x2="390" y2="335" class="arrow" marker-end="url(#arA)"/>
+          <line x1="520" y1="285" x2="650" y2="335" class="arrow" marker-end="url(#arA)"/>
+          <rect x="30" y="335" width="200" height="70" rx="10" class="db"/>
+          <text x="130" y="360" text-anchor="middle" class="title">Model API</text>
+          <text x="130" y="378" text-anchor="middle" class="sub">SSE / WebSocket</text>
+          <text x="130" y="396" text-anchor="middle" class="code">codex-rs/codex-api/</text>
+          <rect x="290" y="335" width="200" height="70" rx="10" class="db"/>
+          <text x="390" y="360" text-anchor="middle" class="title">Context / History</text>
+          <text x="390" y="378" text-anchor="middle" class="sub">30+ fragments · compact</text>
+          <text x="390" y="396" text-anchor="middle" class="code">core/src/context*</text>
+          <rect x="550" y="335" width="200" height="70" rx="10" class="db"/>
+          <text x="650" y="360" text-anchor="middle" class="title">Tools · Sandbox</text>
+          <text x="650" y="378" text-anchor="middle" class="sub">shell · patch · MCP</text>
+          <text x="650" y="396" text-anchor="middle" class="code">core/src/tools/ + sandbox</text>
+        </svg>
+        <div class="diagram-caption">分层架构:先建立空间感 —— 每个 actor 是哪个 crate、放在整体的哪一层</div>
+      </div>
+
+      <p style="margin-top:16px; color:var(--text-soft); font-size:14px;">空间关系清楚了,再看<b>时间关系</b>——下面这张时序图展示一次 turn 里,它们之间是怎么按顺序打招呼的:</p>
+
+      <div class="turn-split">
+      <!-- 时序图:一次 turn 的 9 步交互(sticky,滚到下方卡片时保持可见)-->
+      <div class="diagram-wrap sticky-diagram">
+        <svg class="diag-svg" viewBox="0 0 800 470" xmlns="http://www.w3.org/2000/svg" aria-label="一次 Turn 的时序图">
+          <defs>
+            <marker id="ar0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
+            </marker>
+            <marker id="ar0d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b8168"/>
+            </marker>
+          </defs>
+          <rect x="25" y="15" width="120" height="42" rx="8" class="db"/>
+          <text x="85" y="35" text-anchor="middle" class="title">User · TUI</text>
+          <text x="85" y="50" text-anchor="middle" class="code">codex-rs/tui/</text>
+          <rect x="175" y="15" width="140" height="42" rx="8" class="db"/>
+          <text x="245" y="35" text-anchor="middle" class="title">CodexThread</text>
+          <text x="245" y="50" text-anchor="middle" class="code">codex_thread.rs</text>
+          <rect x="345" y="15" width="160" height="42" rx="8" class="db-alt"/>
+          <text x="425" y="35" text-anchor="middle" class="title">Session · run_turn</text>
+          <text x="425" y="50" text-anchor="middle" class="code">session/turn.rs</text>
+          <rect x="535" y="15" width="130" height="42" rx="8" class="db"/>
+          <text x="600" y="35" text-anchor="middle" class="title">Model API</text>
+          <text x="600" y="50" text-anchor="middle" class="code">codex-api/</text>
+          <rect x="695" y="15" width="90" height="42" rx="8" class="db"/>
+          <text x="740" y="35" text-anchor="middle" class="title">Tool</text>
+          <text x="740" y="50" text-anchor="middle" class="code">tools/router</text>
+          <line x1="85" y1="57" x2="85" y2="450" class="arrow-dash"/>
+          <line x1="245" y1="57" x2="245" y2="450" class="arrow-dash"/>
+          <line x1="425" y1="57" x2="425" y2="450" class="arrow-dash"/>
+          <line x1="600" y1="57" x2="600" y2="450" class="arrow-dash"/>
+          <line x1="740" y1="57" x2="740" y2="450" class="arrow-dash"/>
+          <g class="seq-step" data-step="1"><text x="165" y="80" text-anchor="middle" class="lbl-b">① 用户输入</text>
+            <line x1="85" y1="90" x2="240" y2="90" class="arrow" marker-end="url(#ar0)"/></g>
+          <g class="seq-step" data-step="2"><text x="335" y="112" text-anchor="middle" class="lbl-b">② Submission { Op::UserInput }</text>
+            <line x1="245" y1="122" x2="420" y2="122" class="arrow" marker-end="url(#ar0)"/></g>
+          <g class="seq-step" data-step="3"><text x="510" y="152" class="lbl-b">③ 开始 run_turn 外层循环</text>
+            <path d="M 425 158 C 490 158 490 178 425 178" class="arrow" marker-end="url(#ar0)"/></g>
+          <g class="seq-step" data-step="4"><text x="512" y="200" text-anchor="middle" class="lbl-b">④ 组装 prompt · stream request</text>
+            <line x1="425" y1="210" x2="595" y2="210" class="arrow" marker-end="url(#ar0)"/></g>
+          <g class="seq-step" data-step="5"><text x="512" y="232" text-anchor="middle" class="lbl">⑤ SSE frames → ResponseEvent</text>
+            <line x1="600" y1="242" x2="430" y2="242" class="arrow-dash" marker-end="url(#ar0d)"/></g>
+          <g class="seq-step" data-step="6"><text x="510" y="272" class="lbl-b">⑥ 内层 loop 消费事件流</text>
+            <path d="M 425 278 C 490 278 490 298 425 298" class="arrow" marker-end="url(#ar0)"/></g>
+          <g class="seq-step" data-step="7"><text x="580" y="320" text-anchor="middle" class="lbl-b">⑦ FunctionCall dispatch</text>
+            <line x1="425" y1="330" x2="735" y2="330" class="arrow" marker-end="url(#ar0)"/></g>
+          <g class="seq-step" data-step="8"><text x="580" y="352" text-anchor="middle" class="lbl">⑧ FunctionCallOutput</text>
+            <line x1="740" y1="362" x2="430" y2="362" class="arrow-dash" marker-end="url(#ar0d)"/></g>
+          <rect x="335" y="378" width="180" height="26" rx="6" class="db-note"/>
+          <text x="425" y="396" text-anchor="middle" class="sub" font-style="italic">needs_follow_up → 回到 ④</text>
+          <g class="seq-step" data-step="9"><text x="252" y="425" text-anchor="middle" class="lbl-b">⑨ EventMsg::TurnComplete → 渲染</text>
+            <line x1="420" y1="435" x2="90" y2="435" class="arrow" marker-end="url(#ar0)"/></g>
+        </svg>
+        <div class="diagram-caption">一次 turn 的 9 步时序 · 从上往下 = 时间流逝 · 编号与下方 flow-step 卡片一一对应</div>
+        <div style="text-align:center; margin-top:4px;"><span class="seq-hint">💡 点编号跳到对应卡片 · hover 一侧高亮另一侧</span></div>
+      </div>
+
+      <div class="flow">
+        <div class="flow-step" id="step-1" data-idx="1"><b>用户提交</b>——TUI/app-server 调用 <code>CodexThread::submit_user_input_with_client_user_message_id</code>,包装成 <code>Submission { op: Op::UserInput, .. }</code>
+          <span class="flow-file">codex-rs/core/src/codex_thread.rs:254-269</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-2" data-idx="2"><b>Submission 进入 session 循环</b>——落到 <code>codex.tx_sub</code> 通道,由 <code>Session</code> 消费,构建本轮 <code>TurnContext</code>
+          <span class="flow-file">Session (Arc&lt;Session&gt;) · codex_thread.rs:469-479</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-3" data-idx="3"><b>外层 turn 循环</b>——<code>run_turn</code> 先跑 pre-sampling compact,记录 injections/hooks,然后进入 <code>loop { .. }</code>
+          <span class="flow-file">codex-rs/core/src/session/turn.rs:142(loop 在 :225)</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-4" data-idx="4"><b>构建 prompt & 发请求</b>——<code>history.for_prompt()</code> 拼出 input 列表,<code>ModelClientSession::stream()</code> 打开 SSE(或 WebSocket)
+          <span class="flow-file">turn.rs:271, 284 · client.rs:1728, 1351/1477</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-5" data-idx="5"><b>SSE → ResponseEvent</b>——每条 SSE frame 由 <code>process_responses_event</code> 映射成 <code>ResponseEvent</code>,通过 mpsc(容量 1600)推给 <code>ResponseStream</code>
+          <span class="flow-file">codex-rs/codex-api/src/sse/responses.rs:315 · client.rs:1866, 1892</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-6" data-idx="6"><b>内层事件消费循环</b>——<code>run_sampling_request</code> 里 <code>loop { stream.next() ... match event { .. } }</code>
+          <span class="flow-file">turn.rs:1945-1988</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-7" data-idx="7"><b>遇到 FunctionCall → 分派工具</b>——<code>handle_output_item_done</code> 调 <code>ToolRouter::build_tool_call</code>,future 推入 <code>FuturesOrdered in_flight</code>
+          <span class="flow-file">stream_events_utils.rs:405-436 · tools/router.rs:113</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-8" data-idx="8"><b>Completed 事件 & 收尾</b>——<code>ResponseEvent::Completed</code> 打破内层 loop;若 <code>needs_follow_up = true</code>(有工具输出或 <code>end_turn == Some(false)</code>),外层继续下一次 sampling
+          <span class="flow-file">turn.rs:1986, 225</span>
+        </div>
+        <div class="flow-arrow">▼</div>
+        <div class="flow-step" id="step-9" data-idx="9"><b>Turn 结束</b>——外层循环 break,<code>EventMsg::TurnComplete</code> 发出,回到 idle 等待下一个 Submission
+          <span class="flow-file">codex_delegate.rs:242-245</span>
+        </div>
+      </div>
+      </div>
+
+      <div class="callout info">整条链路的所有事件都会同时通过 <code>Event</code> 通道推给 UI(TUI / app-server / MCP client)——你在终端里看到的每一行 <code>▎</code> 输出、每一次审批弹窗,都是这里某一步 <code>emit_event(...)</code> 的结果。</div>
+    </section>
+
+    <!-- ============ TYPES ============ -->
+    <section class="section" id="types" data-stage="types">
+      <div class="section-head">
+        <div class="section-badge">2</div>
+        <h2>核心类型速查</h2>
+      </div>
+      <p>看代码时,这 8 个类型出现频率最高。先记住它们的<b>角色</b>——不用背签名。</p>
+
+      <table>
+        <thead><tr><th>类型</th><th>角色</th><th>位置</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>CodexThread</code></td>
+            <td>会话的<b>用户侧句柄</b>。TUI / app-server 拿的就是它。</td>
+            <td><span class="path">core/src/codex_thread.rs:160</span></td>
+          </tr>
+          <tr>
+            <td><code>Codex</code></td>
+            <td>底层 I/O 原语:<b>通道包</b>(<code>tx_sub</code> + <code>rx_event</code>)+ <code>Arc&lt;Session&gt;</code>。可以被 delegate 替换。</td>
+            <td><span class="path">codex_thread.rs:3</span> / <span class="path">codex_delegate.rs:183</span></td>
+          </tr>
+          <tr>
+            <td><code>Session</code></td>
+            <td><b>真正的 agent 状态所有者</b>——services、history、rollout、guardian、turn scheduler。</td>
+            <td><span class="path">codex_delegate.rs:53</span></td>
+          </tr>
+          <tr>
+            <td><code>TurnContext</code></td>
+            <td>每一 turn 的<b>快照配置</b>:cwd、env、sub_id、originator。逐 turn 刷新。</td>
+            <td><span class="path">codex_delegate.rs:54</span></td>
+          </tr>
+          <tr>
+            <td><code>Op</code></td>
+            <td>用户/客户端<b>意图</b>枚举(UserInput、ExecApproval、Shutdown ...)。</td>
+            <td><span class="path">protocol/src/protocol.rs:515</span></td>
+          </tr>
+          <tr>
+            <td><code>Submission</code></td>
+            <td>Op 的信封:<code>{ id, op, client_user_message_id, trace }</code>。</td>
+            <td><span class="path">codex_delegate.rs:249</span></td>
+          </tr>
+          <tr>
+            <td><code>EventMsg</code></td>
+            <td>Agent<b>外发</b>事件(TurnComplete、AgentMessage、ExecApprovalRequest ...)。</td>
+            <td><span class="path">protocol/src/protocol.rs:1267</span></td>
+          </tr>
+          <tr>
+            <td><code>ResponseEvent</code></td>
+            <td>模型 SSE 流<b>内部</b>事件——和外发的 EventMsg 是<b>不同</b>词汇表!</td>
+            <td><span class="path">codex-api/src/common.rs:74</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout tip">最容易搞混的是 <code>Codex</code> vs <code>Session</code>:<b>Codex 是句柄(可替换),Session 是状态(唯一)</b>。delegate 就是靠"给你一个假 Codex,里面的 Session 还是 parent 的 Arc"来实现子 agent 复用 parent 审批 UX 的。</div>
+
+      <!-- 对象模型图 -->
+      <div class="diagram-wrap">
+        <svg class="diag-svg" viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" aria-label="对象模型">
+          <defs>
+            <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
+            </marker>
+            <marker id="ar1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b8168"/>
+            </marker>
+          </defs>
+          <rect x="30" y="70" width="180" height="100" rx="12" class="db"/>
+          <text x="120" y="98" text-anchor="middle" class="title">CodexThread</text>
+          <text x="120" y="118" text-anchor="middle" class="sub">用户侧句柄</text>
+          <text x="120" y="136" text-anchor="middle" class="sub">TUI / app-server 持有</text>
+          <text x="120" y="156" text-anchor="middle" class="code">codex_thread.rs:160</text>
+          <line x1="215" y1="120" x2="270" y2="120" class="arrow" marker-end="url(#ar1)"/>
+          <text x="242" y="110" text-anchor="middle" class="lbl">owns</text>
+          <rect x="275" y="70" width="170" height="100" rx="12" class="db-alt"/>
+          <text x="360" y="98" text-anchor="middle" class="title">Codex</text>
+          <text x="360" y="118" text-anchor="middle" class="sub">通道包 · 可替换</text>
+          <text x="360" y="136" text-anchor="middle" class="sub">tx_sub · rx_event</text>
+          <text x="360" y="156" text-anchor="middle" class="code">codex_thread.rs:3</text>
+          <line x1="450" y1="120" x2="510" y2="120" class="arrow" marker-end="url(#ar1)"/>
+          <text x="480" y="110" text-anchor="middle" class="lbl">Arc</text>
+          <rect x="515" y="70" width="180" height="100" rx="12" class="db"/>
+          <text x="605" y="98" text-anchor="middle" class="title">Session</text>
+          <text x="605" y="118" text-anchor="middle" class="sub">状态所有者 · 唯一</text>
+          <text x="605" y="136" text-anchor="middle" class="sub">history · rollout · guardian</text>
+          <text x="605" y="156" text-anchor="middle" class="code">codex_delegate.rs:53</text>
+          <rect x="265" y="200" width="190" height="46" rx="8" class="db-note"/>
+          <text x="360" y="220" text-anchor="middle" class="sub" font-style="italic">delegate 用 proxy channels</text>
+          <text x="360" y="236" text-anchor="middle" class="sub" font-style="italic">"劫持"这个 Codex 就能造子 agent</text>
+          <line x1="360" y1="200" x2="360" y2="175" class="arrow-dash" marker-end="url(#ar1d)"/>
+        </svg>
+        <div class="diagram-caption">对象模型:三层职责清晰,delegate 通过替换中间层实现子 agent</div>
+      </div>
+    </section>
+
+    <!-- ============ LOOP ============ -->
+    <section class="section" id="loop" data-stage="loop">
+      <div class="section-head">
+        <div class="section-badge">3</div>
+        <h2>两层循环的秘密</h2>
+      </div>
+      <p>把"一次 turn"讲清楚,只需要理解 Codex 的<b>两层嵌套 loop</b>:</p>
+
+      <!-- 两层循环图 -->
+      <div class="diagram-wrap">
+        <svg class="diag-svg" viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg" aria-label="两层嵌套循环">
+          <defs>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
+            </marker>
+          </defs>
+          <!-- outer loop container -->
+          <rect x="30" y="40" width="720" height="400" rx="16" class="db-outer"/>
+          <text x="50" y="30" class="title">外层 · run_turn 循环</text>
+          <text x="215" y="30" class="code">turn.rs:225</text>
+          <!-- step 1: build input -->
+          <rect x="70" y="65" width="640" height="46" rx="10" class="db"/>
+          <text x="390" y="93" text-anchor="middle" class="lbl-b">① sampling_input = history.for_prompt(...)</text>
+          <line x1="390" y1="112" x2="390" y2="140" class="arrow" marker-end="url(#ar2)"/>
+          <!-- inner loop -->
+          <rect x="90" y="145" width="600" height="210" rx="14" class="db-alt"/>
+          <text x="115" y="163" class="title">内层 · run_sampling_request</text>
+          <text x="335" y="163" class="code">turn.rs:1945</text>
+          <text x="115" y="192" class="code-inner">loop {</text>
+          <text x="140" y="212" class="code-inner">match stream.next().await {</text>
+          <text x="160" y="232" class="code-inner">Created / OutputTextDelta / ...  =&gt; 转发流式事件</text>
+          <text x="160" y="252" class="code-inner">OutputItemDone(FunctionCall)   =&gt; push tool_future</text>
+          <text x="160" y="272" class="code-inner">OutputItemDone(其他)            =&gt; 记录到 history</text>
+          <text x="160" y="292" class="code-inner" style="fill:var(--accent)">Completed { end_turn }         =&gt; break Ok(..)</text>
+          <text x="140" y="312" class="code-inner">}</text>
+          <text x="115" y="332" class="code-inner">}</text>
+          <line x1="390" y1="358" x2="390" y2="384" class="arrow" marker-end="url(#ar2)"/>
+          <!-- decision -->
+          <rect x="180" y="385" width="420" height="46" rx="10" class="db-warn"/>
+          <text x="390" y="404" text-anchor="middle" class="lbl-b">needs_follow_up ?</text>
+          <text x="290" y="422" text-anchor="middle" class="sub">yes → 回到外层继续下一次 sampling</text>
+          <text x="510" y="422" text-anchor="middle" class="sub">no → break → TurnComplete</text>
+        </svg>
+        <div class="diagram-caption">两层循环:外层驱动"多次采样",内层消费单次 SSE 流</div>
+      </div>
+
+      <h3>外层:turn 循环</h3>
+      <p><code>run_turn</code> 在 <span class="path">core/src/session/turn.rs:142</span>——每次迭代 = 一次 model 请求。只要 <code>needs_follow_up</code> 为真(有工具输出没喂回、或 <code>end_turn = Some(false)</code>),就<b>继续下一次 sampling</b>。</p>
+
+      <div class="rust-block">
+        <div class="rust-head">turn.rs · run_turn 主体(伪代码)</div>
+<pre><span class="rk">loop</span> {                                            <span class="rc">// turn.rs:225</span>
+    drain pending_input;                            <span class="rc">// 用户 mid-turn 追加</span>
+    sampling_input = history.<span class="rf">for_prompt</span>(...);    <span class="rc">// turn.rs:271</span>
+    (result, input) = <span class="rf">run_sampling_request</span>(sess, ..., input);
+    needs_follow_up = result.needs_follow_up || has_pending_input;
+
+    <span class="rk">if</span> token_limit_reached { <span class="rf">run_auto_compact</span>(); <span class="rk">continue</span>; }
+    <span class="rk">if</span> !needs_follow_up { <span class="rf">run_turn_stop_hooks</span>(); <span class="rk">break</span>; }
+}</pre>
+      </div>
+
+      <h3>内层:SSE 事件消费循环</h3>
+      <p><code>run_sampling_request</code> 在 <span class="path">turn.rs:1072</span>——打开 SSE 流,逐 event 消费:</p>
+
+      <details class="iso-details">
+        <summary>看内层 loop 的真实源码(简化版) <span class="iso-tag">turn.rs:1945</span></summary>
+        <div class="details-body">
+          <div class="rust-block">
+            <div class="rust-head">turn.rs:1945 · 内层 event 循环</div>
+<pre><span class="rk">let</span> outcome = <span class="rk">loop</span> {
+    <span class="rk">let</span> event = <span class="rk">match</span> stream.<span class="rf">next</span>().<span class="rf">or_cancel</span>(&cancellation_token).<span class="rk">await</span> {
+        Ok(Some(Ok(event))) => event,
+        Ok(Some(Err(err)))  => <span class="rk">break</span> Err(err),
+        Ok(None)            => <span class="rk">break</span> Err(<span class="rf">CodexErr::Stream</span>(<span class="rs">"stream closed"</span>.into(), None)),
+        Err(_)              => <span class="rk">break</span> Err(<span class="rf">CodexErr::TurnAborted</span>),
+    };
+    <span class="rk">match</span> event {
+        ResponseEvent::Created => {}
+        ResponseEvent::OutputItemDone(item) => {
+            <span class="rk">let</span> out = <span class="rf">handle_output_item_done</span>(...).<span class="rk">await</span>?;
+            <span class="rk">if</span> <span class="rk">let</span> Some(fut) = out.tool_future { in_flight.<span class="rf">push_back</span>(fut); }
+            needs_follow_up |= out.needs_follow_up;
+        }
+        ResponseEvent::Completed { end_turn, .. } => {
+            <span class="rk">if</span> <span class="rk">let</span> Some(<span class="rk">false</span>) = end_turn { needs_follow_up = <span class="rk">true</span>; }
+            <span class="rk">break</span> Ok(SamplingRequestResult { needs_follow_up, .. });
+        }
+        <span class="rc">// ... OutputTextDelta, ToolCallInputDelta, ReasoningSummaryDelta, RateLimits ...</span>
+    }
+};</pre>
+          </div>
+        </div>
+      </details>
+
+      <h3>SSE frame → ResponseEvent 的映射</h3>
+      <p>SSE 是文本流协议,Codex 用 <code>process_responses_event</code> 把每个 frame 翻译成 <code>ResponseEvent</code>:</p>
+
+      <div class="rust-block">
+        <div class="rust-head">codex-api/src/sse/responses.rs:315 · 关键 match 分支</div>
+<pre>"response.output_item.done"      → OutputItemDone(item)       <span class="rc">// L319</span>
+"response.output_text.delta"     → OutputTextDelta(delta)     <span class="rc">// L327</span>
+"response.reasoning_summary_..." → ReasoningSummaryDelta      <span class="rc">// L343</span>
+"response.reasoning_text.delta"  → ReasoningContentDelta      <span class="rc">// L351</span>
+"response.completed"             → Completed{ token_usage, end_turn }  <span class="rc">// L410</span>
+"response.failed"                → typed ApiError (Retryable / QuotaExceeded / ..)  <span class="rc">// L364</span>
+"response.output_item.added"     → OutputItemAdded(item)      <span class="rc">// L428</span></pre>
+      </div>
+
+      <div class="callout tip"><b>关键区分</b>:<code>ResponseEvent</code>(内部,SSE alphabet)≠ <code>EventMsg</code>(外发,给 UI)。二者之间的桥是 <code>map_response_events</code>(<span class="path">client.rs:1892</span>)——它一边攒 <code>items_added</code>,一边把每个 event 塞进容量 1600 的 mpsc。</div>
+    </section>
+
+    <!-- ============ VOCAB ============ -->
+    <section class="section" id="vocab" data-stage="vocab">
+      <div class="section-head">
+        <div class="section-badge">4</div>
+        <h2>Op / Event 词汇表</h2>
+      </div>
+      <p><code>Op</code> 是"能对 agent 说的话",<code>EventMsg</code> 是"agent 会跟你说的话"。理解了这两个 enum 的主要 variants,你就掌握了 agent 的<b>对外语言</b>。</p>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="op">Op(用户/客户端 → agent)</div>
+        <div class="tab" data-tab="event">EventMsg(agent → UI)</div>
+      </div>
+
+      <div class="tab-panel active" data-panel="op">
+        <table>
+          <thead><tr><th>Variant</th><th>含义</th><th>行号</th></tr></thead>
+          <tbody>
+            <tr><td><code>UserInput</code></td><td>普通用户消息,启动一个 turn</td><td>L543</td></tr>
+            <tr><td><code>Interrupt</code></td><td>中止当前任务(不杀后台终端)</td><td>L518</td></tr>
+            <tr><td><code>ExecApproval</code></td><td>用户对 shell 审批的回答</td><td>L573</td></tr>
+            <tr><td><code>PatchApproval</code></td><td>用户对 apply_patch 审批的回答</td><td>L583</td></tr>
+            <tr><td><code>ResolveElicitation</code></td><td>MCP 的 elicitation 回复</td><td>L591</td></tr>
+            <tr><td><code>UserInputAnswer</code></td><td>响应 <code>request_user_input</code> tool</td><td>L605</td></tr>
+            <tr><td><code>RequestPermissionsResponse</code></td><td>响应 <code>request_permissions</code> tool</td><td>L613</td></tr>
+            <tr><td><code>Compact</code></td><td>请求 agent 主动压缩历史</td><td>L640</td></tr>
+            <tr><td><code>Review</code></td><td>启动 code review 模式</td><td>L655</td></tr>
+            <tr><td><code>InterAgentCommunication</code></td><td>agent 间通信(阶段 4 主角)</td><td>L568</td></tr>
+            <tr><td><code>Shutdown</code></td><td>关闭 thread</td><td>L661</td></tr>
+            <tr><td><code>RunUserShellCommand</code></td><td><code>!cmd</code> 直接跑一次 shell</td><td>L668</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tab-panel" data-panel="event">
+        <table>
+          <thead><tr><th>Variant</th><th>含义</th><th>行号</th></tr></thead>
+          <tbody>
+            <tr><td><code>TurnStarted</code> / <code>TurnComplete</code></td><td>Turn 生命周期边界</td><td>L1311, L1320</td></tr>
+            <tr><td><code>AgentMessage</code></td><td>助手文本(整段)</td><td>L1327</td></tr>
+            <tr><td><code>AgentMessageContentDelta</code></td><td>助手文本(增量,流式渲染)</td><td>L1439</td></tr>
+            <tr><td><code>AgentReasoning</code> / <code>...RawContent</code> / <code>...SectionBreak</code></td><td>推理过程 summary / raw / 分节</td><td>L1333</td></tr>
+            <tr><td><code>ReasoningContentDelta</code></td><td>推理增量流</td><td>L1441</td></tr>
+            <tr><td><code>ExecCommandBegin</code> / <code>...OutputDelta</code> / <code>...End</code></td><td>Shell 工具生命周期</td><td>L1366-1374</td></tr>
+            <tr><td><code>PatchApplyBegin</code> / <code>...End</code></td><td>apply_patch 生命周期</td><td>L1406-1412</td></tr>
+            <tr><td><code>McpToolCallBegin</code> / <code>...End</code></td><td>MCP 工具生命周期</td><td>L1353</td></tr>
+            <tr><td><code>ExecApprovalRequest</code></td><td>请求用户审批 shell(配对 <code>Op::ExecApproval</code>)</td><td>L1379</td></tr>
+            <tr><td><code>ApplyPatchApprovalRequest</code></td><td>请求用户审批 patch</td><td>L1382</td></tr>
+            <tr><td><code>RequestPermissions</code> / <code>RequestUserInput</code></td><td>agent 主动向用户要信息</td><td>L1385-1388</td></tr>
+            <tr><td><code>TokenCount</code></td><td>当前 token 使用量</td><td>L1324</td></tr>
+            <tr><td><code>ItemStarted</code> / <code>ItemCompleted</code></td><td>通用条目开始/结束(TurnItem streaming)</td><td>L1434</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout info">"配对关系"很重要:<code>ExecApprovalRequest</code>(event)↔ <code>Op::ExecApproval</code>(op);<code>RequestUserInput</code> ↔ <code>Op::UserInputAnswer</code>。<b>Event 提问,Op 回答</b>,一问一答。</div>
+    </section>
+
+    <!-- ============ TOOL ============ -->
+    <section class="section" id="tool" data-stage="tool">
+      <div class="section-head">
+        <div class="section-badge">5</div>
+        <h2>工具调用的分派链路</h2>
+      </div>
+      <p>模型输出一个 <code>function_call</code> 之后,Codex 要把它变成一次实际的 shell exec / patch apply / MCP call。这条链路是 6 步:</p>
+
+      <ol style="padding-left:24px;">
+        <li>模型 SSE 发出 <code>response.output_item.done</code>,其 payload 是 <code>ResponseItem::FunctionCall{name, namespace, arguments, call_id}</code>
+          <br><span class="path">codex-api/src/sse/responses.rs:319</span></li>
+        <li>SSE mapper 映射为 <code>ResponseEvent::OutputItemDone</code></li>
+        <li>内层 loop 收到,调 <code>handle_output_item_done</code>
+          <br><span class="path">stream_events_utils.rs:405</span></li>
+        <li><code>ToolRouter::build_tool_call</code> 根据 <code>ResponseItem</code> variant(FunctionCall / ToolSearchCall / CustomToolCall)构造 <code>ToolCall { tool_name, call_id, payload }</code>
+          <br><span class="path">tools/router.rs:113</span></li>
+        <li>Future 交给 <code>ToolRuntime::handle_tool_call</code>,push 进 <code>FuturesOrdered in_flight</code>
+          <br><span class="path">turn.rs:1926, 2067</span></li>
+        <li>Future 完成后返回 <code>ResponseInputItem::FunctionCallOutput{call_id, output}</code>,写回 history。外层 loop <code>needs_follow_up=true</code>,下一次 sampling 把它作为 input 一并发给模型</li>
+      </ol>
+
+      <div class="callout info">整条链路完全<b>数据驱动</b>——模型说"call this tool with these args",Codex 依名字查 registry、跑 handler、把 output 塞回来。你可以在阶段 2 深入 <span class="path">codex-rs/core/src/tools/</span> 看每个具体 tool 的 handler 是怎么实现的。</div>
+
+      <!-- 工具调用分派链路图 -->
+      <div class="diagram-wrap">
+        <svg class="diag-svg" viewBox="0 0 720 580" xmlns="http://www.w3.org/2000/svg" aria-label="工具调用分派链路">
+          <defs>
+            <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
+            </marker>
+            <marker id="ar3w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#c48a3e"/>
+            </marker>
+          </defs>
+          <rect x="110" y="20" width="500" height="60" rx="10" class="db"/>
+          <text x="360" y="44" text-anchor="middle" class="title">① 模型发出 function_call</text>
+          <text x="360" y="63" text-anchor="middle" class="sub">ResponseItem::FunctionCall { name, args, call_id }</text>
+          <line x1="360" y1="82" x2="360" y2="102" class="arrow" marker-end="url(#ar3)"/>
+          <rect x="110" y="105" width="500" height="60" rx="10" class="db-alt"/>
+          <text x="360" y="129" text-anchor="middle" class="title">② SSE mapper 映射</text>
+          <text x="360" y="148" text-anchor="middle" class="code">codex-api/src/sse/responses.rs:319</text>
+          <line x1="360" y1="167" x2="360" y2="187" class="arrow" marker-end="url(#ar3)"/>
+          <rect x="110" y="190" width="500" height="60" rx="10" class="db"/>
+          <text x="360" y="214" text-anchor="middle" class="title">③ handle_output_item_done</text>
+          <text x="360" y="233" text-anchor="middle" class="code">stream_events_utils.rs:405</text>
+          <line x1="360" y1="252" x2="360" y2="272" class="arrow" marker-end="url(#ar3)"/>
+          <rect x="110" y="275" width="500" height="60" rx="10" class="db-alt"/>
+          <text x="360" y="299" text-anchor="middle" class="title">④ ToolRouter::build_tool_call → ToolCall</text>
+          <text x="360" y="318" text-anchor="middle" class="code">tools/router.rs:113</text>
+          <line x1="360" y1="337" x2="360" y2="357" class="arrow" marker-end="url(#ar3)"/>
+          <rect x="110" y="360" width="500" height="60" rx="10" class="db"/>
+          <text x="360" y="384" text-anchor="middle" class="title">⑤ Future 推入 FuturesOrdered in_flight</text>
+          <text x="360" y="403" text-anchor="middle" class="code">turn.rs:1926, 2067</text>
+          <line x1="360" y1="422" x2="360" y2="442" class="arrow" marker-end="url(#ar3)"/>
+          <rect x="110" y="445" width="500" height="60" rx="10" class="db-alt"/>
+          <text x="360" y="469" text-anchor="middle" class="title">⑥ FunctionCallOutput 回填 history</text>
+          <text x="360" y="488" text-anchor="middle" class="sub">下一次 sampling 作为 input 一起发给模型</text>
+          <!-- loop-back arrow -->
+          <path d="M 610 475 Q 685 475 685 260 Q 685 45 615 45" class="arrow-warn" marker-end="url(#ar3w)"/>
+          <text x="695" y="270" class="lbl-b" style="fill:var(--warn)">循环</text>
+          <text x="683" y="290" class="sub" style="fill:var(--warn)">直到 no</text>
+          <text x="683" y="306" class="sub" style="fill:var(--warn)">follow-up</text>
+        </svg>
+        <div class="diagram-caption">工具调用的 6 步链路 · 末端环回"下一次采样"就是 agent loop 的本质</div>
+      </div>
+
+      <details class="iso-details">
+        <summary>看真实 dispatch 代码 <span class="iso-tag">router.rs</span></summary>
+        <div class="details-body">
+          <div class="rust-block">
+            <div class="rust-head">tools/router.rs:113 · build_tool_call</div>
+<pre><span class="rk">pub fn</span> <span class="rf">build_tool_call</span>(item: ResponseItem) -> Result&lt;Option&lt;ToolCall&gt;, FunctionCallError&gt; {
+    <span class="rk">match</span> item {
+        ResponseItem::FunctionCall { name, namespace, arguments, call_id, .. } =>
+            Ok(Some(ToolCall {
+                tool_name: <span class="rf">ToolName::new</span>(namespace, name),
+                call_id,
+                payload: ToolPayload::Function { arguments },
+            })),
+        ResponseItem::CustomToolCall { .. } => ...,
+        _ => Ok(None),
+    }
+}</pre>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ PROMPT ============ -->
+    <section class="section" id="prompt" data-stage="prompt">
+      <div class="section-head">
+        <div class="section-badge">6</div>
+        <h2>系统 Prompt 拆解</h2>
+      </div>
+      <p>Codex 有 <b>6 份不同的系统 prompt</b>,对应不同模型/模式。最重要的是 <span class="path">gpt_5_1_prompt.md</span>(331 行)——精读一次抵得上 100 页架构文档。</p>
+
+      <h3>gpt_5_1_prompt.md 的顶层结构</h3>
+      <ul>
+        <li>Preamble("You are GPT-5.1 running in the Codex CLI...")+ 能力清单</li>
+        <li><code># AGENTS.md spec</code>——AGENTS.md 的格式规约</li>
+        <li><code># How you work</code>
+          <ul>
+            <li>Personality · Autonomy and Persistence</li>
+            <li>Responsiveness → User Updates Spec(频率/长度/tone/内容/示例)</li>
+            <li>Planning · Task execution · Validating your work</li>
+            <li>Ambition vs. precision · Sharing progress updates</li>
+            <li>Presenting your work and final message → Final answer structure guidelines</li>
+          </ul>
+        </li>
+        <li><code># Tool Guidelines</code> — Shell commands · <code>apply_patch</code> · <code>update_plan</code></li>
+      </ul>
+
+      <h3>10 条最重要的规则</h3>
+      <ol>
+        <li><b>做完为止</b>——"Persist until the task is fully handled end-to-end within the current turn"</li>
+        <li><b>动手,别只提议</b>——"assume the user wants you to make code changes or run tools"</li>
+        <li><b>只叫 apply_patch,不许别名</b>——"NEVER try applypatch or apply-patch"</li>
+        <li><b>根因修复 · 保持代码风格</b>——"Fix the problem at the root cause"</li>
+        <li><b>未经允许不 commit / 建分支 / 加注释</b>——多个 "Do not ..." 明确列出</li>
+        <li><b>改完文件不要再读一遍</b>——"Do not waste tokens by re-reading files after calling apply_patch"</li>
+        <li><b>遵守 AGENTS.md · 就近覆盖</b>——嵌套更深的 AGENTS.md 优先,用户直接指令覆盖 AGENTS.md</li>
+        <li><b>计划必须非平凡且有状态</b>——"exactly one item in_progress at a time"</li>
+        <li><b>preamble 简短</b>——"no more than 8-10 words long"</li>
+        <li><b>禁止 inline citations · 默认简洁</b>——"NEVER output inline citations like 【F:...】"</li>
+      </ol>
+
+      <details class="iso-details">
+        <summary>apply_patch 的 FREEFORM 格式规约 <span class="iso-tag">重要</span></summary>
+        <div class="details-body">
+          <p>系统 prompt 直接教模型使用一种自研的 diff 语言:</p>
+          <div class="rust-block">
+            <div class="rust-head">apply_patch 格式(quoted from prompt)</div>
+<pre>*** Begin Patch
+*** Add File: path/to/new_file.rs
++fn hello() {
++    println!("hi");
++}
+*** Update File: existing.rs
+@@ fn greet():
+   println!("...")
+-  old_line
++  new_line
+*** Delete File: obsolete.rs
+*** End Patch</pre>
+          </div>
+          <p><b>三种 header</b>:<code>Add File</code>(全 <code>+</code> 前缀)、<code>Update File</code>(用 <code>@@</code> 定位 + 上下文/± 行)、<code>Delete File</code>(空)。<code>prompt_with_apply_patch_instructions.md</code> 是 JSON 变体,还给出完整 BNF 语法。</p>
+        </div>
+      </details>
+
+      <details class="iso-details">
+        <summary>各变体的差异对照 <span class="iso-tag">6 版</span></summary>
+        <div class="details-body">
+          <table>
+            <thead><tr><th>文件</th><th>特点</th></tr></thead>
+            <tbody>
+              <tr><td><code>gpt_5_1_prompt.md</code></td><td>旗舰版,331 行,含完整 Personality/Planning/Presenting 规约</td></tr>
+              <tr><td><code>gpt_5_2_prompt.md</code></td><td>5.1 的精简版:删掉 Responsiveness 全段(只剩空标题),加了并行工具调用指导 <code>multi_tool_use.parallel</code></td></tr>
+              <tr><td><code>gpt_5_codex_prompt.md</code></td><td>68 行的密集版。加了 Editing constraints("NEVER git reset --hard","dirty worktree OK")</td></tr>
+              <tr><td><code>gpt-5.1-codex-max_prompt.md</code></td><td>codex 版 + Frontend tasks(反 AI slop 审美,"No purple bias")</td></tr>
+              <tr><td><code>gpt-5.2-codex_prompt.md</code></td><td>和 5.1-codex-max 几乎一样,微调</td></tr>
+              <tr><td><code>prompt_with_apply_patch_instructions.md</code></td><td>Legacy JSON 变体,含完整 BNF + 3-line context 规约</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="iso-details">
+        <summary>7 个非显然的观察 <span class="iso-tag">彩蛋</span></summary>
+        <div class="details-body">
+          <ol>
+            <li><b>Dirty worktree 规则只在 codex 变体里</b>——旗舰 5_1/5_2 没有 "NEVER revert existing changes"</li>
+            <li><b>5.2 的 Responsiveness 是空标题</b>——preamble 规约整段被删,推测是 5.2 并行调用后 preamble 变成延迟成本</li>
+            <li><b>Prompt 明确禁止幻觉引用</b>——"NEVER output inline citations 【F:...】" 是在压制训练数据的痕迹</li>
+            <li><b>apply_patch 曾是 JSON,现在是 FREEFORM</b>——两份文件保留了迁移证据</li>
+            <li><b>Verbosity 按 diff 大小量化</b>——"≤ ~10 lines: 2-5 sentences or ≤3 bullets"</li>
+            <li><b>反 AI slop 具体到字体</b>——"Fonts to avoid: Inter, Roboto, Arial, system","No purple bias or dark mode bias"</li>
+            <li><b>Plan 有反 padding 示例</b>——"Create CLI tool / Add Markdown parser / Convert to HTML" 被标为低质量</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ CONTEXT ============ -->
+    <section class="section" id="context" data-stage="context">
+      <div class="section-head">
+        <div class="section-badge">7</div>
+        <h2>上下文管理</h2>
+      </div>
+      <p>Codex 送给模型的每一次 input 是一个 <code>Vec&lt;ResponseItem&gt;</code>。它是怎么组装、怎么压缩、怎么避免 context window 爆炸的?这一节讲清楚。</p>
+
+      <h3>Context Fragment:被打了标记的可复用块</h3>
+      <p>核心概念是 <code>ContextualUserFragment</code> trait(<span class="path">context-fragments/src/fragment.rs:46</span>):每个 fragment 有 <code>role</code>、<code>body</code>、开始/结束 <code>markers()</code>,渲染时用 markers 包裹 body。<b>Markers 就是 fragment 的"身份证"</b>——之后可以从 history 里 grep 出来、替换、剥离,不需要单独存元数据。</p>
+
+      <p>Codex 有约 30 种 fragment(<span class="path">core/src/context/</span>),分 5 类:</p>
+      <table>
+        <thead><tr><th>类别</th><th>典型成员</th></tr></thead>
+        <tbody>
+          <tr><td>指令/prompt</td><td><code>UserInstructions</code>(AGENTS.md)· <code>PermissionsInstructions</code> · <code>PluginInstructions</code> · <code>PersonalitySpecInstructions</code> · <code>MultiAgentModeInstructions</code></td></tr>
+          <tr><td>环境/世界状态</td><td><code>EnvironmentContext</code> · <code>world_state/</code> · <code>ApprovedCommandPrefixSaved</code> · <code>NetworkRuleSaved</code></td></tr>
+          <tr><td>运行时通知</td><td><code>TurnAborted</code> · <code>SubagentNotification</code> · <code>CurrentTimeReminder</code> · <code>HookAdditionalContext</code></td></tr>
+          <tr><td>压缩/预算</td><td><code>TokenBudgetContext</code> · <code>TokenBudgetReminder</code> · <code>RolloutBudgetContext</code></td></tr>
+          <tr><td>Legacy 警告</td><td><code>LegacyApplyPatchExecCommandWarning</code> 等</td></tr>
+        </tbody>
+      </table>
+
+      <h3>History 构建的不变量</h3>
+      <p><code>ContextManager</code>(<span class="path">context_manager/history.rs:38</span>)拥有按时间排序的 <code>Vec&lt;ResponseItem&gt;</code>,通过 <code>record_items()</code> 追加,通过 <code>for_prompt()</code> 输出给模型。<code>normalize.rs</code> 强制 <b>3 个不变量</b>:</p>
+      <ul>
+        <li>每个 call 必须有 output——缺就合成一个 <code>"aborted"</code>(用 UUID v5 稳定 ID,不破坏 prompt cache)</li>
+        <li>不许有 orphan output(没有对应 call 的孤立输出)</li>
+        <li>模型不支持图像时自动剥离</li>
+      </ul>
+      <div class="callout info">"<b>No history rewrite</b>"是 AGENTS.md 明确写死的原则。<code>history_version</code>(<span class="path">history.rs:44</span>)只在 <code>replace()</code>/<code>drop_last_n_user_turns()</code> 时才 bump——普通追加不 bump。这个不变量是<b>阶段 1 最重要的设计决策</b>。</div>
+
+      <h3>Compaction:三种实现,一个生命周期</h3>
+      <p>Context window 快满时,Codex 用<b>压缩</b>把历史替换成"摘要 + 保留尾部"。三种实现:</p>
+      <table>
+        <thead><tr><th>实现</th><th>做法</th><th>触发</th></tr></thead>
+        <tbody>
+          <tr><td><code>compact.rs</code>(local)</td><td>客户端跑一次 model 请求,让模型自己写摘要</td><td>provider 不支持 remote 时</td></tr>
+          <tr><td><code>compact_remote.rs</code></td><td>调服务端 <code>compact_conversation_history</code> 端点,直接拿返回的替换 history</td><td><code>provider.supports_remote_compaction()</code> 为真时</td></tr>
+          <tr><td><code>compact_token_budget.rs</code></td><td>不压缩,直接开新 window(重置)</td><td>纯 window-boundary 场景</td></tr>
+        </tbody>
+      </table>
+      <p>三者共用同一套 hook / event lifecycle。<b>保留</b>的是:近期用户消息(按 <code>COMPACT_USER_MESSAGE_MAX_TOKENS = 20_000</code> 反向截断)+ 摘要 + canonical initial context。<b>丢弃</b>的是:reasoning items、旧的 tool calls/outputs、超预算的老用户轮次。</p>
+
+      <!-- Compaction 三路径图 -->
+      <div class="diagram-wrap">
+        <svg class="diag-svg" viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" aria-label="Compaction 三种路径">
+          <defs>
+            <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" style="fill:#8b6f47"/>
+            </marker>
+          </defs>
+          <text x="360" y="24" text-anchor="middle" class="title">3 种压缩策略,共用同一个 lifecycle</text>
+          <text x="115" y="65" text-anchor="middle" class="lbl-b">触发:provider 不支持 remote</text>
+          <text x="360" y="65" text-anchor="middle" class="lbl-b">触发:provider 支持 remote</text>
+          <text x="605" y="65" text-anchor="middle" class="lbl-b">触发:纯 window boundary</text>
+          <rect x="20" y="85" width="210" height="115" rx="12" class="db"/>
+          <text x="125" y="112" text-anchor="middle" class="title">Local</text>
+          <text x="125" y="135" text-anchor="middle" class="sub">跑一次 model 请求,</text>
+          <text x="125" y="153" text-anchor="middle" class="sub">让它自己写摘要</text>
+          <text x="125" y="185" text-anchor="middle" class="code">compact.rs</text>
+          <rect x="255" y="85" width="210" height="115" rx="12" class="db-alt"/>
+          <text x="360" y="112" text-anchor="middle" class="title">Remote</text>
+          <text x="360" y="135" text-anchor="middle" class="sub">调服务端专用端点,</text>
+          <text x="360" y="153" text-anchor="middle" class="sub">拿到成型的 history</text>
+          <text x="360" y="185" text-anchor="middle" class="code">compact_remote.rs</text>
+          <rect x="490" y="85" width="210" height="115" rx="12" class="db-warn"/>
+          <text x="595" y="112" text-anchor="middle" class="title">Token-budget</text>
+          <text x="595" y="135" text-anchor="middle" class="sub">不摘要,</text>
+          <text x="595" y="153" text-anchor="middle" class="sub">直接开新 window</text>
+          <text x="595" y="185" text-anchor="middle" class="code">compact_token_budget.rs</text>
+          <line x1="125" y1="205" x2="295" y2="285" class="arrow" marker-end="url(#ar4)"/>
+          <line x1="360" y1="205" x2="360" y2="285" class="arrow" marker-end="url(#ar4)"/>
+          <line x1="595" y1="205" x2="425" y2="285" class="arrow" marker-end="url(#ar4)"/>
+          <rect x="140" y="290" width="440" height="60" rx="12" class="db-alt"/>
+          <text x="360" y="313" text-anchor="middle" class="title">共同出口</text>
+          <text x="360" y="333" text-anchor="middle" class="sub">replace_compacted_history · emit ContextCompactionItem</text>
+          <text x="360" y="382" text-anchor="middle" class="sub" font-style="italic">UI / hooks 不需要区分是哪一种压缩</text>
+        </svg>
+        <div class="diagram-caption">三条 compaction 路径共用同一个 lifecycle,是"实现多态、接口统一"的教科书示例</div>
+      </div>
+
+      <h3>Token 预算的近似算法</h3>
+      <p>Codex <b>不做 tokenization</b>——它用<b>字节数近似</b>(<code>estimate_token_count</code> 在 <span class="path">history.rs:162</span>):序列化成 JSON 之后计字节,加两个修正:图像 data URL 折算为 <code>RESIZED_IMAGE_BYTES_ESTIMATE = 7373</code> 字节;加密的 function output 按 9/16 缩放。这是一个精度可接受的近似方案。</p>
+
+      <details class="iso-details">
+        <summary>5 个必须注意的设计细节 <span class="iso-tag">彩蛋</span></summary>
+        <div class="details-body">
+          <ol>
+            <li>Fragment 靠<b>marker 字符串</b>识别,不靠元数据——改一个 marker 就会让所有 recognition 失效</li>
+            <li><code>history_version</code> 只在<b>重写</b>时 bump,普通 append 不 bump——这是"no history rewrite"的技术兑现</li>
+            <li>合成的 <code>"aborted"</code> output 用 <b>UUID v5</b> 稳定 ID(键值 = 源 call ID),重试仍能命中 prompt cache</li>
+            <li>三种 compaction 共享同一个 lifecycle——都发同样的 <code>ContextCompactionItem</code>,跑同样的 pre/post hook</li>
+            <li>Mid-turn vs pre-turn compaction 的<b>拼接位置不同</b>:mid-turn 把 initial context 塞在 last user message <b>之前</b>(模型对此有训练),pre-turn 塞在摘要<b>之后</b></li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ EXPERIMENT ============ -->
+    <section class="section" id="experiment" data-stage="experiment">
+      <div class="section-head">
+        <div class="section-badge">8</div>
+        <h2>亲手实验:把骨架"跑"出来</h2>
+      </div>
+      <p>看完源码只是一半。用 <code>codex-dev</code> 加日志,亲眼看骨架跑起来,才是内化。以下 4 个实验按<b>由易到难</b>排序。</p>
+
+      <h3>实验 1 · Dump 出真实 prompt input</h3>
+      <p>阶段 0 已经学过 <code>codex debug prompt-input</code>——现在换个视角:对比<b>空目录</b> vs <b>有 AGENTS.md 的目录</b>,看 <code>UserInstructions</code> fragment 是不是真的被注入了。</p>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">对比 prompt</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> cd /tmp && mkdir empty && cd empty
+<span class="term-prompt">$</span> codex-dev debug prompt-input "hi" | jq . > /tmp/prompt-empty.json
+
+<span class="term-prompt">$</span> cd ~/IdeaProjects/open-agent/codex
+<span class="term-prompt">$</span> codex-dev debug prompt-input "hi" | jq . > /tmp/prompt-repo.json
+
+<span class="term-prompt">$</span> diff /tmp/prompt-empty.json /tmp/prompt-repo.json | less</div>
+      </div>
+
+      <h3>实验 2 · 追踪一次 Turn 的边界事件</h3>
+      <p>在 <code>codex_delegate.rs:242</code> 附近加一行 <code>tracing::info!</code>,看 <code>TurnComplete</code> 出现的确切时机:</p>
+      <div class="rust-block">
+        <div class="rust-head">codex-rs/core/src/codex_delegate.rs:242 附近</div>
+<pre><span class="rk">let</span> should_shutdown = <span class="rf">matches!</span>(
+    event.msg,
+    EventMsg::TurnComplete(_) | EventMsg::TurnAborted(_)
+);
+<span class="rf">tracing::info!</span>(<span class="rs">"[EXPERIMENT] event: {:?}"</span>, event.msg);   <span class="rc">// ← 加这行</span></pre>
+      </div>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">重编 & 观察</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> RUST_LOG=warn,codex_core=info codex-dev exec "读一下 README 说明这个项目"
+<span class="term-comment"># 观察输出里 [EXPERIMENT] 出现的次数、顺序、以及 TurnComplete 前面都有哪些 event</span></div>
+      </div>
+
+      <h3>实验 3 · 打印每一次 SSE → ResponseEvent</h3>
+      <p>在 <code>codex-api/src/sse/responses.rs:315</code>(<code>process_responses_event</code>)入口打印每个 SSE frame 的 kind,你会看到 SSE 是<b>密集流</b>——一次 turn 可能收到几百个 event:</p>
+      <div class="rust-block">
+        <div class="rust-head">sse/responses.rs · 函数入口加 log</div>
+<pre><span class="rk">pub fn</span> <span class="rf">process_responses_event</span>(event: ResponsesStreamEvent) -> ... {
+    <span class="rf">tracing::debug!</span>(<span class="rs">"[SSE] kind={}"</span>, event.kind);   <span class="rc">// ← 加这行</span>
+    <span class="rk">match</span> event.kind.<span class="rf">as_str</span>() { ... }
+}</pre>
+      </div>
+      <div class="callout tip">开 <code>RUST_LOG=warn,codex_api=debug</code> 观察。你会看到 <code>response.output_text.delta</code> 一个接一个刷屏——这就是模型的字符级 streaming。</div>
+
+      <h3>实验 4 · 改一句系统 prompt 看行为变化</h3>
+      <p>把 <span class="path">codex-rs/core/gpt_5_1_prompt.md</span> 里的某句加个惹眼修饰,让 agent 每次开口都受影响:</p>
+      <div class="rust-block">
+        <div class="rust-head">gpt_5_1_prompt.md(改一处即可)</div>
+<pre>## Personality
+
+Your default personality and tone is concise, direct, and friendly.
+<span class="rc">// 改成:</span>
+Your default personality and tone is concise, direct, and friendly.
+<span class="rs">Always start every response with the emoji 🦀.</span>   <span class="rc">// ← 加这行</span></pre>
+      </div>
+      <p>重编 <code>codex-dev</code>,再问它任何问题——回复应该都以 🦀 开头。这直观演示了<b>系统 prompt 才是 agent 的"人格与规则"根源</b>。</p>
+
+      <div class="callout warn">实验完记得 <code>git checkout</code> 把 md 恢复,不然生产版隔离方案在自动拉取新代码时可能冲突。</div>
+    </section>
+
+    <!-- ============ EXIT ============ -->
+    <section class="section" id="exit" data-stage="exit">
+      <div class="section-head">
+        <div class="section-badge">✓</div>
+        <h2>出关标准 · 8 项 checklist</h2>
+      </div>
+      <p>把这 8 项亲手做完,你就掌握了 Codex agent 的骨架。<b>点击打勾自动保存</b>。</p>
+
+      <ul class="checklist" id="checklist">
+        <li data-check="c1"><span class="check-box"></span><span><b>能画出一次 turn 的 9 步流程图</b>(用户输入 → Submission → run_turn → sampling → SSE → 内层 loop → tool dispatch → Completed → TurnComplete)</span></li>
+        <li data-check="c2"><span class="check-box"></span><span><b>能说清 <code>Codex</code> vs <code>Session</code> 的区别</b>——为什么句柄可以替换但状态是唯一的</span></li>
+        <li data-check="c3"><span class="check-box"></span><span><b>能列出 Op 的至少 5 个主要 variant + EventMsg 的至少 5 个主要 variant</b>,并指出它们的配对关系</span></li>
+        <li data-check="c4"><span class="check-box"></span><span><b>能定位并解释"两层循环"</b>——外层 <code>run_turn</code> 何时 break,内层 <code>run_sampling_request</code> 何时 break</span></li>
+        <li data-check="c5"><span class="check-box"></span><span><b>读过 <code>gpt_5_1_prompt.md</code> 至少一遍</b>,并能复述 3 条以上关键规则</span></li>
+        <li data-check="c6"><span class="check-box"></span><span><b>理解 <code>ContextualUserFragment</code> 的 marker 机制</b>——为什么它比"存元数据"更好</span></li>
+        <li data-check="c7"><span class="check-box"></span><span><b>完成了至少 2 个亲手实验</b>(推荐实验 1 + 实验 4)</span></li>
+        <li data-check="c8"><span class="check-box"></span><span><b>能说出"no history rewrite"的技术兑现方式</b>——<code>history_version</code> 只在什么时候 bump</span></li>
+      </ul>
+
+      <div class="callout goal">全部打勾之后进入 <a href="index.html#s2" style="color:var(--accent);font-weight:600;">阶段 2 · 工具系统</a>——你已经知道 tool dispatch 发生在哪里,接下来就是深入每个具体 tool 的实现:shell exec、apply_patch、MCP。</div>
+    </section>
+
+    <footer>Stage 1 Deep Dive · 基于 4 个并行 agent 深读 5000+ 行 Rust + 1300 行 prompt 得来</footer>
+  </main>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+<button class="to-top" id="toTop" title="回到顶部">↑</button>
+
+<script>
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  const savedTheme = localStorage.getItem('codex-lp-theme') || 'warm';
+  applyTheme(savedTheme);
+  themeBtns.forEach(btn => btn.addEventListener('click', () => {
+    applyTheme(btn.dataset.theme);
+    localStorage.setItem('codex-lp-theme', btn.dataset.theme);
+  }));
+  function applyTheme(t) {
+    if (t === 'sage') document.documentElement.setAttribute('data-theme', 'sage');
+    else document.documentElement.removeAttribute('data-theme');
+    themeBtns.forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      const container = tab.closest('.section');
+      container.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === target));
+      container.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === target));
+    });
+  });
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+  }
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const term = btn.closest('.terminal, .rust-block');
+      const lineNode = term.querySelector('.term-line, pre');
+      const raw = lineNode.innerText;
+      const clean = raw.split('\n')
+        .filter(l => !l.trim().startsWith('//'))
+        .map(l => l.replace(/^\s*\$\s?/, ''))
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(clean);
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1200);
+        showToast('已复制到剪贴板');
+      } catch { showToast('复制失败'); }
+    });
+  });
+  // rust-block 也加复制按钮
+  document.querySelectorAll('.rust-block').forEach(b => {
+    if (!b.querySelector('.copy-btn')) {
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = '复制';
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const pre = b.querySelector('pre');
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = '已复制 ✓';
+          btn.classList.add('done');
+          setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1200);
+          showToast('已复制到剪贴板');
+        } catch { showToast('复制失败'); }
+      });
+      b.appendChild(btn);
+    }
+  });
+
+  document.querySelectorAll('.path').forEach(el => {
+    el.addEventListener('click', async () => {
+      const text = el.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        el.classList.add('copied');
+        setTimeout(() => el.classList.remove('copied'), 900);
+        showToast('已复制: ' + text);
+      } catch { showToast('复制失败'); }
+    });
+  });
+
+  const CK = 'codex-stage1-check';
+  const checked = new Set(JSON.parse(localStorage.getItem(CK) || '[]'));
+  const items = document.querySelectorAll('#checklist li');
+  function renderChecks() {
+    items.forEach(li => li.classList.toggle('done', checked.has(li.dataset.check)));
+    const total = items.length;
+    document.getElementById('progressFill').style.width = (checked.size / total * 100) + '%';
+    document.getElementById('progressLabel').textContent = `${checked.size} / ${total}`;
+  }
+  items.forEach(li => li.addEventListener('click', () => {
+    const k = li.dataset.check;
+    if (checked.has(k)) checked.delete(k); else checked.add(k);
+    localStorage.setItem(CK, JSON.stringify([...checked]));
+    renderChecks();
+  }));
+  renderChecks();
+
+  const tocLinks = document.querySelectorAll('#toc a');
+  const spyMap = new Map();
+  tocLinks.forEach(a => spyMap.set(a.getAttribute('href').slice(1), a));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const link = spyMap.get(e.target.id);
+      if (!link) return;
+      if (e.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+  // 时序图 ↔ 流程卡片 联动
+  document.querySelectorAll('.seq-step').forEach(el => {
+    const n = el.dataset.step;
+    const card = document.getElementById('step-' + n);
+    el.addEventListener('click', () => {
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('flash');
+      setTimeout(() => card.classList.remove('flash'), 1400);
+    });
+    el.addEventListener('mouseenter', () => card?.classList.add('hover-highlight'));
+    el.addEventListener('mouseleave', () => card?.classList.remove('hover-highlight'));
+  });
+  document.querySelectorAll('.flow-step[data-idx]').forEach(card => {
+    const n = card.dataset.idx;
+    const seq = document.querySelector('.seq-step[data-step="' + n + '"]');
+    card.addEventListener('mouseenter', () => seq?.classList.add('active'));
+    card.addEventListener('mouseleave', () => seq?.classList.remove('active'));
+  });
+
+  const toTop = document.getElementById('toTop');
+
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('show', window.scrollY > 400);
+  });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>

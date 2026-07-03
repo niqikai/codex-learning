@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阶段 0 · 先跑起来 — Codex 学习路径</title>
+<style>
+  :root {
+    --bg: #f5f1e8;
+    --bg-2: #ede7d9;
+    --panel: #fbf8f1;
+    --panel-hover: #fdfbf5;
+    --border: #e0d8c4;
+    --border-strong: #cbc0a4;
+    --text: #3a352a;
+    --text-soft: #5c5443;
+    --muted: #8b8168;
+    --accent: #7a8b4a;
+    --accent-soft: #a8b876;
+    --accent-bg: #eef1de;
+    --accent-2: #8b6f47;
+    --accent-2-bg: #f2e9d8;
+    --warn: #c48a3e;
+    --warn-bg: #f7ecd6;
+    --danger: #b0553a;
+    --danger-bg: #f5dcd0;
+    --code-bg: #ece4cf;
+    --code-text: #5c4a2a;
+    --path-bg: #e5ecd9;
+    --path-text: #4d5f30;
+    --terminal-bg: #2a2620;
+    --terminal-text: #e8ddc0;
+    --terminal-prompt: #a8b876;
+    --terminal-comment: #8a7f60;
+    --shadow: 0 1px 2px rgba(90,70,30,0.04), 0 4px 12px rgba(90,70,30,0.06);
+    --shadow-hover: 0 2px 6px rgba(90,70,30,0.08), 0 12px 28px rgba(90,70,30,0.10);
+    --radius: 14px;
+  }
+  html[data-theme="sage"] {
+    --bg: #eef2e6; --bg-2: #e3ead6; --panel: #f6f9ef; --panel-hover: #f9fbf3;
+    --border: #d4dcc0; --border-strong: #b8c399;
+    --text: #2f3a2a; --text-soft: #4d5942; --muted: #7a8467;
+    --accent: #6b8e4e; --accent-soft: #99b478; --accent-bg: #e2ecd3;
+    --accent-2: #7a6a3f; --accent-2-bg: #ede4cd;
+    --code-bg: #e0e8d0; --code-text: #3e4a2e;
+    --path-bg: #d9e6c9; --path-text: #3d5028;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.75;
+    font-size: 15.5px;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s;
+  }
+
+  /* 顶栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245,241,232,0.85);
+    backdrop-filter: saturate(150%) blur(10px);
+    -webkit-backdrop-filter: saturate(150%) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  html[data-theme="sage"] .topbar { background: rgba(238,242,230,0.85); }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .brand {
+    font-weight: 700; letter-spacing: 0.3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-bg);
+  }
+  .back-link {
+    color: var(--text-soft); text-decoration: none;
+    font-size: 13.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    transition: all 0.15s;
+  }
+  .back-link:hover { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-soft); }
+  .progress-bar {
+    flex: 1; height: 6px; background: var(--bg-2);
+    border-radius: 999px; overflow: hidden;
+    margin: 0 8px; max-width: 300px;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent-soft), var(--accent));
+    border-radius: 999px; transition: width 0.35s ease;
+  }
+  .progress-label { font-size: 12.5px; color: var(--muted); min-width: 90px; text-align: right; }
+  .theme-btns { display: flex; gap: 6px; }
+  .theme-btn {
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text-soft);
+    padding: 6px 12px; border-radius: 999px;
+    cursor: pointer; font-size: 12.5px; transition: all 0.15s;
+  }
+  .theme-btn:hover { background: var(--panel-hover); border-color: var(--border-strong); }
+  .theme-btn.active { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-soft); }
+
+  /* 布局 */
+  .layout {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 220px 1fr;
+    gap: 40px;
+    padding: 32px 24px 80px;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 20px; }
+    .sidebar { position: static !important; }
+  }
+
+  .sidebar {
+    position: sticky; top: 80px; align-self: start;
+    max-height: calc(100vh - 100px); overflow-y: auto;
+    padding-right: 4px;
+  }
+  .toc-title {
+    font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px 12px; font-weight: 700;
+  }
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li a {
+    display: block;
+    padding: 7px 12px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    font-size: 13.5px;
+    transition: all 0.15s;
+    border-radius: 0 6px 6px 0;
+  }
+  .toc li a:hover { background: var(--panel); color: var(--text); }
+  .toc li a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-bg);
+    font-weight: 600;
+  }
+
+  /* Hero */
+  header.hero { margin-bottom: 28px; }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--accent); }
+  .stage-tag {
+    display: inline-block;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    padding: 3px 10px; border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  header.hero h1 {
+    font-size: 32px; margin: 0 0 8px;
+    letter-spacing: -0.3px;
+  }
+  header.hero .sub {
+    color: var(--text-soft); margin: 0; font-size: 15.5px;
+    max-width: 640px;
+  }
+
+  /* 大板块 */
+  .section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 80px;
+  }
+  .section-head {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 14px;
+  }
+  .section-badge {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--accent-bg); color: var(--accent);
+    font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section h2 { margin: 0; font-size: 20px; letter-spacing: -0.2px; flex: 1; }
+  .section h3 {
+    margin: 22px 0 10px;
+    font-size: 14px; color: var(--accent-2);
+    letter-spacing: 0.4px; text-transform: uppercase; font-weight: 700;
+  }
+  .section p { margin: 8px 0; }
+  .section ul { margin: 6px 0; padding-left: 22px; }
+  .section li { margin: 4px 0; }
+
+  code {
+    background: var(--code-bg);
+    padding: 1.5px 7px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.8px; color: var(--code-text);
+  }
+  .path {
+    background: var(--path-bg); color: var(--path-text);
+    padding: 1.5px 8px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .path:hover { background: var(--accent-bg); border-color: var(--accent-soft); }
+  .path.copied { background: var(--accent); color: white; }
+  .path.copied::after { content: " ✓"; }
+
+  /* 终端块 */
+  .terminal {
+    background: var(--terminal-bg);
+    color: var(--terminal-text);
+    padding: 14px 16px 14px 18px;
+    border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 12px 0;
+    position: relative;
+    overflow-x: auto;
+  }
+  .terminal-head {
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 8px;
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .term-dot.r { background: #d05f5f; }
+  .term-dot.y { background: #d1a447; }
+  .term-dot.g { background: #6b9c5a; }
+  .term-title {
+    margin-left: 8px; font-size: 11.5px; color: var(--terminal-comment);
+    letter-spacing: 0.3px;
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 12px;
+    background: rgba(255,255,255,0.06);
+    color: var(--terminal-text);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 11.5px; cursor: pointer;
+    transition: all 0.15s;
+    opacity: 0;
+    font-family: inherit;
+  }
+  .terminal:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { background: rgba(255,255,255,0.12); }
+  .copy-btn.done { background: rgba(122,139,74,0.4); color: #d4e3a3; }
+  .term-line { white-space: pre; }
+  .term-prompt { color: var(--terminal-prompt); }
+  .term-comment { color: var(--terminal-comment); font-style: italic; }
+  .term-out { color: #c9c1a5; }
+
+  /* 提示框 */
+  .callout {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-size: 14px;
+    border-left: 3px solid;
+  }
+  .callout.goal { background: var(--accent-bg); border-color: var(--accent); }
+  .callout.goal::before { content: "🎯 "; margin-right: 4px; }
+  .callout.tip { background: var(--warn-bg); border-color: var(--warn); color: var(--text-soft); }
+  .callout.tip::before { content: "💡 "; margin-right: 4px; }
+  .callout.warn { background: var(--danger-bg); border-color: var(--danger); color: #7a3320; }
+  .callout.warn::before { content: "⚠️ "; margin-right: 4px; }
+  .callout.info { background: var(--accent-2-bg); border-color: var(--accent-2); }
+  .callout.info::before { content: "📖 "; margin-right: 4px; }
+
+  /* Tab 切换 */
+  .tabs {
+    display: flex; gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin: 16px 0 0;
+  }
+  .tab {
+    padding: 8px 16px;
+    cursor: pointer;
+    color: var(--text-soft);
+    font-size: 14px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); background: var(--bg-2); }
+  .tab.active {
+    background: var(--panel);
+    color: var(--accent);
+    border-color: var(--border);
+    border-bottom-color: var(--panel);
+    font-weight: 600;
+  }
+  .tab-panel { display: none; padding-top: 12px; }
+  .tab-panel.active { display: block; }
+
+  /* Tab 内部小标题 */
+  .iso-h4 {
+    margin: 22px 0 8px;
+    color: var(--accent-2);
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* 可折叠详情块 */
+  .iso-details {
+    margin: 10px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .iso-details[open] {
+    border-color: var(--border-strong);
+    background: var(--panel);
+  }
+  .iso-details summary {
+    padding: 11px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--accent-2);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .iso-details summary::-webkit-details-marker { display: none; }
+  .iso-details summary::before {
+    content: "▸";
+    color: var(--muted);
+    font-size: 11px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .iso-details[open] summary::before { transform: rotate(90deg); }
+  .iso-details summary:hover { background: var(--panel-hover); }
+  .iso-details summary .iso-tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--bg-2);
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .iso-details .details-body {
+    padding: 4px 16px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .iso-details .details-body p:first-child { margin-top: 10px; }
+
+  /* 表格 */
+  table {
+    width: 100%; border-collapse: collapse;
+    margin: 12px 0;
+    background: var(--bg);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg-2);
+    font-weight: 700; color: var(--text);
+    font-size: 12.5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+  tr:last-child td { border-bottom: none; }
+  td code { font-size: 12px; }
+
+  /* Checklist */
+  .checklist { list-style: none; padding: 0; margin: 12px 0; }
+  .checklist li {
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .checklist li:hover { background: var(--panel-hover); border-color: var(--border-strong); }
+  .checklist li.done {
+    background: var(--accent-bg);
+    border-color: var(--accent-soft);
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .check-box {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border-strong);
+    border-radius: 4px;
+    flex-shrink: 0; margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--panel);
+    transition: all 0.15s;
+  }
+  .checklist li.done .check-box {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .checklist li.done .check-box::after {
+    content: "✓"; color: white; font-size: 13px; font-weight: 700;
+  }
+
+  /* 命令表 */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .cmd-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    transition: all 0.15s;
+  }
+  .cmd-card:hover { border-color: var(--border-strong); background: var(--panel-hover); }
+  .cmd-card .cmd-name {
+    font-family: ui-monospace, monospace;
+    font-size: 13.5px; font-weight: 700; color: var(--accent-2);
+    margin-bottom: 3px;
+  }
+  .cmd-card .cmd-desc { font-size: 13px; color: var(--text-soft); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text); color: var(--bg);
+    padding: 10px 20px; border-radius: 999px;
+    font-size: 13.5px;
+    opacity: 0; pointer-events: none;
+    transition: all 0.25s; z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 回顶 */
+  .to-top {
+    position: fixed; right: 24px; bottom: 24px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text-soft); cursor: pointer;
+    opacity: 0; pointer-events: none;
+    transition: all 0.25s;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .to-top:hover { background: var(--accent-bg); color: var(--accent); }
+  .to-top.show { opacity: 1; pointer-events: auto; }
+
+  footer {
+    margin-top: 40px; color: var(--muted);
+    font-size: 13px; text-align: center;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>阶段 0 · 先跑起来</span>
+    </div>
+    <a class="back-link" href="index.html">← 返回总路径</a>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 8</div>
+    <div class="theme-btns">
+      <button class="theme-btn active" data-theme="warm">米白</button>
+      <button class="theme-btn" data-theme="sage">松绿</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="toc-title">本页导航</div>
+    <ul class="toc" id="toc">
+      <li><a href="#why">为什么先跑起来</a></li>
+      <li><a href="#prep">准备工作</a></li>
+      <li><a href="#install">1️⃣ 装 / 编译</a></li>
+      <li><a href="#login">2️⃣ 登录</a></li>
+      <li><a href="#firstrun">3️⃣ 第一次运行</a></li>
+      <li><a href="#observe">4️⃣ 观测工具</a></li>
+      <li><a href="#subcmd">5️⃣ 子命令地图</a></li>
+      <li><a href="#config">6️⃣ 配置与文件位置</a></li>
+      <li><a href="#agentsmd">7️⃣ AGENTS.md</a></li>
+      <li><a href="#exit">8️⃣ 出关标准</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="breadcrumb">
+        <a href="index.html">Codex 学习路径</a>
+        <span>›</span>
+        <span>阶段 0</span>
+      </div>
+      <span class="stage-tag">STAGE 0</span>
+      <h1>先跑起来,再谈架构</h1>
+      <p class="sub">这一阶段的目标不是读代码,而是<b>让每个后续概念都能对应到你亲眼看过的行为</b>——一次真实会话、一个真实工具调用、一次真实审批。</p>
+    </header>
+
+    <!-- ============ WHY ============ -->
+    <section class="section" id="why" data-stage="why">
+      <div class="section-head">
+        <div class="section-badge">?</div>
+        <h2>为什么先跑起来</h2>
+      </div>
+      <p>阅读 agent 代码有一个巨大的陷阱:<b>符号和抽象太多</b>,<code>Op::UserTurn</code>、<code>Event::AgentMessage</code>、<code>ResponseItem</code>、<code>Rollout</code>、<code>Sandbox</code>、<code>ExecPolicy</code>——这些名字如果不对应到你亲眼见过的行为,读起来会很快变成走马观花。</p>
+      <p>先花 30 分钟做完这一阶段,后面阅读源码时会有质变——每读到一个 <code>emit_event(...)</code>,你脑子里都能对应到 TUI 里看到过的那一行输出。</p>
+    </section>
+
+    <!-- ============ PREP ============ -->
+    <section class="section" id="prep" data-stage="prep">
+      <div class="section-head">
+        <div class="section-badge">✓</div>
+        <h2>准备工作</h2>
+      </div>
+      <table>
+        <thead><tr><th>项</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>操作系统</td><td>macOS 12+,Ubuntu 20.04+/Debian 10+,或 Windows 11 via WSL2</td></tr>
+          <tr><td>Rust</td><td>rustup(如果要从源码编译)</td></tr>
+          <tr><td>Git</td><td>2.23+(可选,用于 PR 助手)</td></tr>
+          <tr><td>RAM</td><td>至少 4GB,推荐 8GB</td></tr>
+          <tr><td>登录凭证</td><td>ChatGPT 账号(Plus/Pro/Business...)或 OpenAI API key</td></tr>
+        </tbody>
+      </table>
+      <div class="callout info">来源:<span class="path">docs/install.md</span></div>
+    </section>
+
+    <!-- ============ INSTALL ============ -->
+    <section class="section" id="install" data-stage="install">
+      <div class="section-head">
+        <div class="section-badge">1</div>
+        <h2>装 / 编译 Codex</h2>
+      </div>
+      <p><b>推荐:从源码编译。</b>这是学习路径,后面几乎每个阶段都需要改一点代码/加一点日志观察内部行为——直接用 <code>cargo run</code> 才顺手。</p>
+
+      <details class="iso-details" style="margin-top:12px;">
+        <summary>为什么源码编译对学习不可替代?· 6 维度对比 <span class="iso-tag">重要</span></summary>
+        <div class="details-body">
+          <p>核心区别不是"能不能跑",而是<b>能不能对内部动手</b>。</p>
+          <table>
+            <thead><tr><th>能力</th><th>源码编译</th><th>预编译二进制</th></tr></thead>
+            <tbody>
+              <tr><td>加日志观察内部(<code>tracing::info!</code>)</td><td>✅ 任何位置</td><td>❌</td></tr>
+              <tr><td>改 prompt 试验(改 <span class="path">gpt_5_*_prompt.md</span> 看行为差异)</td><td>✅</td><td>❌</td></tr>
+              <tr><td>调试器(lldb / rust-gdb 断点)</td><td>✅ 有 debug symbols</td><td>❌</td></tr>
+              <tr><td>跑 <code>just test -p codex-tui</code> 观察行为</td><td>✅</td><td>❌</td></tr>
+              <tr><td>代码版本 = 运行版本(读什么 = 跑什么)</td><td>✅ 严格对齐</td><td>⚠️ 可能漂移</td></tr>
+              <tr><td>启动 / 磁盘</td><td>100-300ms · 几 GB target/</td><td>~0ms · 几十 MB</td></tr>
+            </tbody>
+          </table>
+          <p><b>建议混合用</b>:生产任务用 <code>codex</code>(二进制,快);学习用 <code>codex-dev</code>(源码,可动手)。二者通过 Tab C 的隔离方案共存。进入阶段 1 起,几乎每一阶段都会用 <code>codex-dev</code> 加日志验证。</p>
+        </div>
+      </details>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="src">A · 从源码编译(推荐)</div>
+        <div class="tab" data-tab="pkg">B · 直接安装二进制</div>
+        <div class="tab" data-tab="iso">C · 与生产版隔离 🛡️</div>
+      </div>
+
+      <div class="tab-panel active" data-panel="src">
+        <div class="callout info">已经装了正式版 <code>codex</code>?先看 <b>Tab C · 与生产版隔离</b>,里面有推荐的 <code>codex-dev</code> alias 方案,再回来跑下面的编译流程。</div>
+
+        <div class="terminal">
+          <div class="terminal-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">terminal · 一次性装工具链</span>
+          </div>
+          <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-comment"># 1. Rust 工具链</span>
+<span class="term-prompt">$</span> curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="term-prompt">$</span> source "$HOME/.cargo/env"
+<span class="term-prompt">$</span> rustup component add rustfmt clippy
+
+<span class="term-comment"># 2. 辅助工具(justfile 依赖)</span>
+<span class="term-prompt">$</span> cargo install --locked just
+<span class="term-prompt">$</span> cargo install --locked dotslash
+<span class="term-prompt">$</span> cargo install --locked cargo-nextest</div>
+        </div>
+
+        <div class="terminal">
+          <div class="terminal-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">terminal · 编译并运行</span>
+          </div>
+          <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> cd codex-rs
+<span class="term-prompt">$</span> cargo build            <span class="term-comment"># 首次~5-10 分钟</span>
+
+<span class="term-comment"># 最快的启动方式:用 justfile 别名</span>
+<span class="term-prompt">$</span> just codex "explain this codebase"
+<span class="term-comment"># 等价于:cargo run --bin codex -- "explain this codebase"</span></div>
+        </div>
+
+        <div class="callout tip">仓库有一个 <span class="path">justfile</span>,里面把常用命令都封装好了。<code>just codex</code>、<code>just exec</code>、<code>just test -p codex-tui</code>、<code>just fmt</code> 都是学习期高频命令,现在就熟悉一下。</div>
+      </div>
+
+      <div class="tab-panel" data-panel="pkg">
+        <div class="terminal">
+          <div class="terminal-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">terminal · macOS / Linux</span>
+          </div>
+          <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> curl -fsSL https://chatgpt.com/codex/install.sh | sh
+
+<span class="term-comment"># 或者用 Homebrew(macOS)</span>
+<span class="term-prompt">$</span> brew install --cask codex
+
+<span class="term-comment"># 或 npm</span>
+<span class="term-prompt">$</span> npm install -g @openai/codex</div>
+        </div>
+        <div class="callout warn">用二进制的话,学习阶段没法方便地在代码里加 <code>eprintln!</code>/<code>tracing::info!</code> 观察内部行为。所以下面章节的一些"改代码观察"步骤你要跳过。</div>
+      </div>
+
+      <div class="tab-panel" data-panel="iso">
+        <p><b>场景</b>:你本地已经装了正式版 <code>codex</code>(Homebrew / npm / 官方安装脚本),同时想用 repo 里编译出来的版本做学习实验——两者<b>共用一个账号 &amp; 一份配置</b>,但可执行文件完全隔离。</p>
+
+        <div class="callout goal">目标:生产版毫发无损,学习版一行 alias 搞定,想删就删。</div>
+
+        <h4 class="iso-h4">极简方案 · 一行 alias</h4>
+        <p>在 <span class="path">~/.zshrc</span>(或 <span class="path">~/.bashrc</span>)末尾加<b>一行</b>:</p>
+        <div class="terminal">
+          <div class="terminal-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">~/.zshrc</span>
+          </div>
+          <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-comment"># 记得把路径改成你自己的 codex repo 位置</span>
+alias codex-dev='cargo run -q --release --manifest-path ~/IdeaProjects/open-agent/codex/codex-rs/Cargo.toml --bin codex --'</div>
+        </div>
+
+        <div class="terminal">
+          <div class="terminal-head">
+            <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+            <span class="term-title">重载并验证</span>
+          </div>
+          <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> source ~/.zshrc
+
+<span class="term-prompt">$</span> codex --version        <span class="term-comment"># 生产版</span>
+<span class="term-prompt">$</span> codex-dev --version    <span class="term-comment"># repo 编译的版本(首次会 build)</span>
+
+<span class="term-prompt">$</span> codex-dev "hello"</div>
+        </div>
+
+        <div class="callout info"><code>cargo run -q --release</code> 自带增量编译 + 陈旧检测:源码没改就直接跑二进制(≈100-300ms),改了自动重编。<b>拉了新代码也不用你手动 rebuild</b>。</div>
+
+        <h4 class="iso-h4">对比 · 为什么这是终点</h4>
+        <table>
+          <thead><tr><th>维度</th><th>常见做法</th><th>本方案</th></tr></thead>
+          <tbody>
+            <tr><td>家目录/PATH 新增文件</td><td>常有脚本、symlink</td><td><b>0</b></td></tr>
+            <tr><td>.zshrc 改动</td><td>3+ 行 alias</td><td><b>1 行</b></td></tr>
+            <tr><td>拉新代码</td><td>要手动重编</td><td>自动</td></tr>
+            <tr><td>登录状态</td><td>可能要重登</td><td>共享 <code>~/.codex/</code></td></tr>
+            <tr><td>卸载</td><td>改 rc + 删文件 + 清 symlink</td><td>删掉那一行</td></tr>
+          </tbody>
+        </table>
+
+        <h4 class="iso-h4">更多进阶选项(可折叠)</h4>
+
+        <details class="iso-details">
+          <summary>可选加成 · 别让 target/ 堆在 repo 里 <span class="iso-tag">磁盘</span></summary>
+          <div class="details-body">
+            <p>Rust 的 <span class="path">target/</span> 会长到几 GB。如果你以后还有别的 Rust 项目,一次性把所有构建产物集中到一处:</p>
+            <div class="terminal">
+              <div class="terminal-head">
+                <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+                <span class="term-title">~/.zshrc(可选)</span>
+              </div>
+              <button class="copy-btn">复制</button>
+<div class="term-line">export CARGO_TARGET_DIR="$HOME/.cache/cargo-target"</div>
+            </div>
+            <p>这样 codex repo 就不会有几 GB 的 <span class="path">target/</span>,清理时 <code>rm -rf ~/.cache/cargo-target</code> 一次到位。</p>
+          </div>
+        </details>
+
+        <details class="iso-details">
+          <summary>进阶 · 需要极致启动速度时 <span class="iso-tag">性能</span></summary>
+          <div class="details-body">
+            <p>如果哪天你要跑很多次 <code>codex exec</code>(比如学习脚本里循环调用),想把每次 100-300ms 的 cargo 校验开销也省掉——先跑一次上面的 alias 让它编译好,然后把 alias 换成直接指向二进制:</p>
+            <div class="terminal">
+              <div class="terminal-head">
+                <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+                <span class="term-title">~/.zshrc(替代版)</span>
+              </div>
+              <button class="copy-btn">复制</button>
+<div class="term-line">alias codex-dev="$HOME/IdeaProjects/open-agent/codex/codex-rs/target/release/codex"
+<span class="term-comment"># 代价:拉新代码后要自己 cd 进去 cargo build --release</span></div>
+            </div>
+            <div class="callout tip">日常学习期用 cargo run 版就够了——那 200ms 完全无感,但换来"永远最新"的省心。</div>
+          </div>
+        </details>
+
+        <details class="iso-details">
+          <summary>应急 · 担心 session 格式漂移时 <span class="iso-tag">兼容</span></summary>
+          <div class="details-body">
+            <p>共享 <code>~/.codex/</code> 有一个理论风险:某次 dev 代码对 sessions / sqlite schema 做了不兼容改动,写进去的数据生产版可能读不了(反之亦然)。<b>症状</b>:<code>codex resume</code> 出错。</p>
+            <p><b>处理</b>(遇到再启用,平时不用):给学习版一个独立数据目录,但通过 symlink 共享 auth &amp; config:</p>
+            <div class="terminal">
+              <div class="terminal-head">
+                <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+                <span class="term-title">应急隔离</span>
+              </div>
+              <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> mkdir -p ~/.codex-dev
+<span class="term-prompt">$</span> ln -s ~/.codex/auth.json ~/.codex-dev/auth.json
+<span class="term-prompt">$</span> ln -s ~/.codex/config.toml ~/.codex-dev/config.toml
+
+<span class="term-comment"># 修改 alias,加一个 CODEX_HOME:</span>
+alias codex-dev='CODEX_HOME=~/.codex-dev cargo run -q --release --manifest-path ~/IdeaProjects/open-agent/codex/codex-rs/Cargo.toml --bin codex --'</div>
+            </div>
+            <div class="callout info"><code>CODEX_HOME</code> 来源:<span class="path">codex-rs/core/src/config/mod.rs:4308</span> <code>find_codex_home()</code>。设了它就完全接管 <code>~/.codex</code>。</div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ LOGIN ============ -->
+    <section class="section" id="login" data-stage="login">
+      <div class="section-head">
+        <div class="section-badge">2</div>
+        <h2>登录</h2>
+      </div>
+      <p>两种登录方式,任选其一:</p>
+
+      <h3>方式 A · ChatGPT 账号(推荐)</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">交互式登录</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> just codex        <span class="term-comment"># 或直接:codex</span>
+<span class="term-comment"># 首次启动会跳出登录菜单,选 "Sign in with ChatGPT",浏览器打开授权</span></div>
+      </div>
+
+      <h3>方式 B · API Key</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">用 API key 登录</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> just codex login --api-key
+<span class="term-comment"># 粘贴 sk-... key。也可以设置环境变量:</span>
+<span class="term-prompt">$</span> export OPENAI_API_KEY="sk-..."</div>
+      </div>
+
+      <div class="callout info">登录逻辑在 <span class="path">codex-rs/login/</span> 和 <span class="path">codex-rs/cli/src/main.rs</span> 的 <code>Subcommand::Login</code> 分支。凭证会存到 <span class="path">$CODEX_HOME/auth.json</span>(默认 <span class="path">~/.codex/</span>)。</div>
+    </section>
+
+    <!-- ============ FIRST RUN ============ -->
+    <section class="section" id="firstrun" data-stage="firstrun">
+      <div class="section-head">
+        <div class="section-badge">3</div>
+        <h2>第一次跑一次真实会话</h2>
+      </div>
+      <p>用一个有意义的 prompt——最好是让它<b>实际调用工具</b>(读文件、跑命令、改代码),不然你看不到 agent 循环的完整样貌。</p>
+
+      <div class="callout goal">跑完这一步你应该看过:一次 <b>reasoning</b>、一次 <b>tool call</b>(可能是 shell 或 apply_patch)、一次 <b>approval prompt</b>、一次最终的 <b>assistant message</b>。</div>
+
+      <h3>交互式(TUI)</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">TUI 模式</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> cd /path/to/some-repo
+<span class="term-prompt">$</span> just codex "在当前目录下找出最大的三个文件,并解释这个仓库是干什么的"</div>
+      </div>
+
+      <h3>非交互式(exec,更适合观察输出流)</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">exec 模式</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> just exec "列出当前目录下的文件,并统计代码行数"
+<span class="term-comment"># exec 模式所有事件平铺到 stdout,方便复制/grep/学习</span></div>
+      </div>
+
+      <div class="callout tip">观察 TUI 里每一次 <b>Approve / Reject</b> 弹窗——这是阶段 3(沙箱)会深入的东西。这一阶段先当"用户"点一遍,记住感受。</div>
+    </section>
+
+    <!-- ============ OBSERVE ============ -->
+    <section class="section" id="observe" data-stage="observe">
+      <div class="section-head">
+        <div class="section-badge">4</div>
+        <h2>观测工具:让内部发生的事变得可见</h2>
+      </div>
+      <p>光跑起来还不够,阶段 0 的<b>关键收获</b>在这里——学会 4 种观测手段,后面读代码时你就有"实验台"。</p>
+
+      <h3>① 通过 <code>log_dir</code> 拿到 TUI 明文日志</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">开日志文件</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> just codex -c log_dir=./.codex-log "hello, list files"
+
+<span class="term-comment"># 另开一个终端窗口</span>
+<span class="term-prompt">$</span> tail -F ./.codex-log/codex-tui.log</div>
+      </div>
+      <div class="callout info">来源:<span class="path">docs/install.md</span> 的 "Tracing / verbose logging" 章节。</div>
+
+      <h3>② <code>RUST_LOG</code> 控制日志级别</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">全局或按 crate 开日志</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-comment"># 全部 debug(会很吵)</span>
+<span class="term-prompt">$</span> RUST_LOG=debug just codex "hi"
+
+<span class="term-comment"># 只看 core crate 的 trace,其他保持 warn</span>
+<span class="term-prompt">$</span> RUST_LOG=warn,codex_core=trace just codex "hi"
+
+<span class="term-comment"># exec 模式默认 RUST_LOG=error,可以覆盖</span>
+<span class="term-prompt">$</span> RUST_LOG=info just exec "ls"</div>
+      </div>
+
+      <h3>③ 用 <code>codex debug prompt-input</code> 看模型收到的完整输入</h3>
+      <p>这一条<b>非常宝贵</b>——它把送给模型的 prompt(含系统 prompt、context fragments、AGENTS.md 等)全部 dump 成 JSON,让你直观理解"模型到底看到什么"。</p>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">dump prompt</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> just codex debug prompt-input "解释当前目录" | jq . | less</div>
+      </div>
+      <div class="callout tip">建议对比两次:一次在<b>空目录</b>,一次在<b>有 AGENTS.md 的仓库</b>——你会立刻看出 AGENTS.md 是怎么被注入的。</div>
+
+      <h3>④ <code>codex doctor</code> 一键健康检查</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">诊断安装 / 配置 / 认证 / 沙箱</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> just codex doctor</div>
+      </div>
+      <div class="callout info">Doctor 的实现在 <span class="path">codex-rs/cli/src/doctor/</span>——里面每个子检查(auth、system、git、progress、runtime、title、updates)都是一个独立模块,读起来是理解各个子系统的入门捷径。</div>
+    </section>
+
+    <!-- ============ SUBCMD ============ -->
+    <section class="section" id="subcmd" data-stage="subcmd">
+      <div class="section-head">
+        <div class="section-badge">5</div>
+        <h2>子命令地图</h2>
+      </div>
+      <p>阶段 0 你不需要用全部子命令,但要<b>心里有数</b>——知道每个子命令是什么用途、对应哪个学习阶段。以下按<b>你会先用到的频率</b>排序:</p>
+
+      <div class="cmd-grid">
+        <div class="cmd-card"><div class="cmd-name">codex "PROMPT"</div><div class="cmd-desc">默认 TUI 交互式模式。省略 PROMPT 就是空启动。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex exec "PROMPT"</div><div class="cmd-desc">非交互式,事件平铺到 stdout。阶段 0 学习最好用的模式。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex doctor</div><div class="cmd-desc">健康检查。第一次装好务必跑一次。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex debug prompt-input</div><div class="cmd-desc">dump 模型收到的完整 prompt JSON。学习期最宝贵。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex debug models [--bundled]</div><div class="cmd-desc">列出当前可用的模型 catalog。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex resume [--last]</div><div class="cmd-desc">恢复之前的 session。理解 rollout 概念时会用到。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex fork [--last]</div><div class="cmd-desc">从某个 session 分叉出新的会话。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex login / logout</div><div class="cmd-desc">凭证管理。API key / ChatGPT / device code 都在这。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex apply</div><div class="cmd-desc">把 agent 上一次生成的 diff 通过 git apply 打到工作树。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex sandbox &lt;cmd&gt;</div><div class="cmd-desc">直接在 Codex 沙箱里跑一条命令——阶段 3 会重点用。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex mcp ...</div><div class="cmd-desc">管理外部 MCP servers。阶段 2 工具章节会用。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex mcp-server</div><div class="cmd-desc">把 Codex 自己当作 MCP server 通过 stdio 暴露出去。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex app-server / exec-server</div><div class="cmd-desc">给 IDE/桌面 app 用的 RPC server。阶段 5 会看。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex review</div><div class="cmd-desc">非交互式代码 review。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex features</div><div class="cmd-desc">列出/切换 feature flags。</div></div>
+        <div class="cmd-card"><div class="cmd-name">codex completion &lt;shell&gt;</div><div class="cmd-desc">生成 shell 补全脚本。装完立刻做一下。</div></div>
+      </div>
+
+      <div class="callout info">完整枚举在 <span class="path">codex-rs/cli/src/main.rs</span> 的 <code>enum Subcommand</code>——直接读这个 enum 是把握 Codex 全貌的最快方式。</div>
+    </section>
+
+    <!-- ============ CONFIG ============ -->
+    <section class="section" id="config" data-stage="config">
+      <div class="section-head">
+        <div class="section-badge">6</div>
+        <h2>配置与文件位置</h2>
+      </div>
+      <p>Codex 在你的机器上有一个"家"——<span class="path">$CODEX_HOME</span>(默认 <span class="path">~/.codex/</span>)。阶段 0 就应该打开它翻一翻。</p>
+
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">看看 Codex 的家</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-prompt">$</span> ls -la ~/.codex/
+<span class="term-prompt">$</span> cat ~/.codex/config.toml     <span class="term-comment"># 没有就自己创建</span></div>
+      </div>
+
+      <table>
+        <thead><tr><th>文件</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td><code>~/.codex/config.toml</code></td><td>用户级配置(模型、审批策略、MCP servers...)</td></tr>
+          <tr><td><code>~/.codex/auth.json</code></td><td>登录凭证(不要提交!)</td></tr>
+          <tr><td><code>~/.codex/AGENTS.md</code></td><td>用户全局的 AGENTS.md(可选)</td></tr>
+          <tr><td><code>~/.codex/sessions/</code></td><td>历史会话 rollout(<code>codex resume</code> 读的就是这里)</td></tr>
+          <tr><td><code>~/.codex/logs/</code></td><td>持久日志</td></tr>
+          <tr><td><code>&lt;repo&gt;/AGENTS.md</code></td><td>项目级指令(见下节)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>最小的一份 <code>config.toml</code>(学习期够用)</h3>
+      <div class="terminal">
+        <div class="terminal-head">
+          <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+          <span class="term-title">~/.codex/config.toml</span>
+        </div>
+        <button class="copy-btn">复制</button>
+<div class="term-line"><span class="term-comment"># 让 TUI 明文日志始终开着,方便观察</span>
+log_dir = "~/.codex/tui-logs"
+
+<span class="term-comment"># 保守起见,让每次 shell 都问一下,便于观察 approval 流程</span>
+approval_policy = "on-request"
+
+<span class="term-comment"># 沙箱模式(macOS/Linux 默认已经是 workspace-write)</span>
+sandbox_mode = "workspace-write"</div>
+      </div>
+
+      <div class="callout info">配置 schema 定义在 <span class="path">codex-rs/core/config.schema.json</span>——由 <code>just write-config-schema</code> 从 Rust 结构体生成。看这个 schema 你就能知道所有合法字段。</div>
+    </section>
+
+    <!-- ============ AGENTS.MD ============ -->
+    <section class="section" id="agentsmd" data-stage="agentsmd">
+      <div class="section-head">
+        <div class="section-badge">7</div>
+        <h2>AGENTS.md:项目级指令</h2>
+      </div>
+      <p><span class="path">AGENTS.md</span> 是<b>你写给 agent 的 README</b>:项目约定、必须遵守的规则、常用命令。Codex 启动时会自动查找并注入到系统 prompt。</p>
+      <p>本 repo 根目录就有一个真实的 <span class="path">AGENTS.md</span>——直接打开读,它是"生产级 AGENTS.md 长什么样"的最佳范例。里面涵盖了:</p>
+      <ul>
+        <li>命名约定(crate 前缀 <code>codex-</code>)</li>
+        <li>禁止的东西(不要动 <code>CODEX_SANDBOX_ENV_VAR</code>)</li>
+        <li>常用命令(<code>just fmt</code> / <code>just test -p ...</code>)</li>
+        <li>代码规范细节(clippy lints、trait 定义方式、模块大小上限)</li>
+        <li>测试指导、快照测试流程</li>
+      </ul>
+
+      <div class="callout tip">对照 <code>codex debug prompt-input</code> 的输出,你能亲眼看到 <span class="path">AGENTS.md</span> 是怎么被拼进模型上下文的——这是理解阶段 1(prompt 组装)最直接的入口。</div>
+    </section>
+
+    <!-- ============ EXIT ============ -->
+    <section class="section" id="exit" data-stage="exit">
+      <div class="section-head">
+        <div class="section-badge">✓</div>
+        <h2>出关标准 · 8 项 checklist</h2>
+      </div>
+      <p>把下面每一项都亲手做完,你就可以离开阶段 0 进入阶段 1 了。<b>点击每项打勾,状态自动保存</b>。</p>
+
+      <ul class="checklist" id="checklist">
+        <li data-check="c1"><span class="check-box"></span><span><b>装好 codex</b>——<code>codex --version</code> 有输出;或 <code>just codex --version</code> 成功。</span></li>
+        <li data-check="c2"><span class="check-box"></span><span><b>登录成功</b>——<code>~/.codex/auth.json</code> 存在,或环境变量已设置。</span></li>
+        <li data-check="c3"><span class="check-box"></span><span><b>跑过至少一次会话</b>,并<b>亲眼看到过</b>:reasoning、tool call、approval 弹窗、最终回复。</span></li>
+        <li data-check="c4"><span class="check-box"></span><span><b>看过 TUI 明文日志</b>——用 <code>-c log_dir=...</code> + <code>tail -F</code>。</span></li>
+        <li data-check="c5"><span class="check-box"></span><span><b>用过 <code>codex debug prompt-input</code></b>,能说出模型收到哪几大块内容。</span></li>
+        <li data-check="c6"><span class="check-box"></span><span><b>跑过 <code>codex doctor</code></b>,所有检查通过。</span></li>
+        <li data-check="c7"><span class="check-box"></span><span><b>读过 repo 根目录的 <code>AGENTS.md</code></b>——理解它写什么、为什么。</span></li>
+        <li data-check="c8"><span class="check-box"></span><span><b>翻过 <code>~/.codex/</code> 目录</b>,知道 sessions、logs、config.toml 在哪。</span></li>
+      </ul>
+
+      <div class="callout goal">全部打勾之后,进入 <a href="index.html#s1" style="color:var(--accent);font-weight:600;">阶段 1 · Agent 骨架</a>——那时你手里就有了一整套"实验台",随时可以对着代码开日志、dump prompt、观察行为。</div>
+    </section>
+
+    <footer>Stage 0 Deep Dive · 进度保存于本地浏览器</footer>
+  </main>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+<button class="to-top" id="toTop" title="回到顶部">↑</button>
+
+<script>
+  // 主题
+  const themeBtns = document.querySelectorAll('.theme-btn');
+  const savedTheme = localStorage.getItem('codex-lp-theme') || 'warm';
+  applyTheme(savedTheme);
+  themeBtns.forEach(btn => btn.addEventListener('click', () => {
+    applyTheme(btn.dataset.theme);
+    localStorage.setItem('codex-lp-theme', btn.dataset.theme);
+  }));
+  function applyTheme(t) {
+    if (t === 'sage') document.documentElement.setAttribute('data-theme', 'sage');
+    else document.documentElement.removeAttribute('data-theme');
+    themeBtns.forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+  }
+
+  // Tab 切换
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      const container = tab.closest('.section');
+      container.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === target));
+      container.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === target));
+    });
+  });
+
+  // 终端 copy 按钮
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+  }
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const term = btn.closest('.terminal');
+      const lines = term.querySelector('.term-line').innerText;
+      // 去掉 prompt 前缀行首的 "$ "
+      const clean = lines.split('\n')
+        .filter(l => !l.trim().startsWith('#'))
+        .map(l => l.replace(/^\s*\$\s?/, ''))
+        .filter(l => l.trim())
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(clean);
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('done'); }, 1200);
+        showToast('已复制到剪贴板');
+      } catch (e) {
+        showToast('复制失败');
+      }
+    });
+  });
+
+  // .path 点击复制
+  document.querySelectorAll('.path').forEach(el => {
+    el.addEventListener('click', async () => {
+      const text = el.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        el.classList.add('copied');
+        setTimeout(() => el.classList.remove('copied'), 900);
+        showToast('已复制: ' + text);
+      } catch { showToast('复制失败'); }
+    });
+  });
+
+  // Checklist
+  const CK = 'codex-stage0-check';
+  const checked = new Set(JSON.parse(localStorage.getItem(CK) || '[]'));
+  const items = document.querySelectorAll('#checklist li');
+  function renderChecks() {
+    items.forEach(li => li.classList.toggle('done', checked.has(li.dataset.check)));
+    const total = items.length;
+    document.getElementById('progressFill').style.width = (checked.size / total * 100) + '%';
+    document.getElementById('progressLabel').textContent = `${checked.size} / ${total}`;
+  }
+  items.forEach(li => li.addEventListener('click', () => {
+    const k = li.dataset.check;
+    if (checked.has(k)) checked.delete(k); else checked.add(k);
+    localStorage.setItem(CK, JSON.stringify([...checked]));
+    renderChecks();
+  }));
+  renderChecks();
+
+  // ScrollSpy
+  const tocLinks = document.querySelectorAll('#toc a');
+  const spyMap = new Map();
+  tocLinks.forEach(a => spyMap.set(a.getAttribute('href').slice(1), a));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const link = spyMap.get(e.target.id);
+      if (!link) return;
+      if (e.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+  // 回顶
+  const toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('show', window.scrollY > 400);
+  });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
