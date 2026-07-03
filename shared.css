@@ -459,6 +459,70 @@ code {
 .turn-split > .diagram-wrap { margin: 0 0 12px; }
 .turn-split > .flow { margin: 0; }
 
+/* Reveal-on-click: cards + arrows hidden by default */
+.turn-split .flow-step,
+.turn-split .flow-arrow { display: none; }
+.turn-split .flow-step.revealed {
+  display: block;
+  animation: cardReveal 0.28s ease;
+}
+.turn-split .flow-arrow.revealed { display: block; }
+.turn-split.show-all .flow-step,
+.turn-split.show-all .flow-arrow {
+  display: block;
+  animation: none;
+}
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Flow controls bar (hint + toggle) — sits inside sticky-diagram so it sticks together */
+.flow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  margin: 8px 0 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  flex-wrap: wrap;
+}
+.flow-controls .hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.flow-controls .count-num {
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.flow-toggle {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+.flow-toggle:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-color: var(--accent-soft);
+}
+.flow-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .sticky-diagram {
   position: sticky;
   top: 76px;
@@ -469,20 +533,21 @@ code {
 html[data-theme="sage"] .sticky-diagram {
   box-shadow: 0 6px 20px -12px rgba(60,80,40,0.28);
 }
-.sticky-diagram .diag-svg { max-height: 42vh; }
-.sticky-diagram::after {
-  content: "↕ 时序图始终可见 · hover / 点击编号联动下方卡片";
-  display: block;
-  text-align: center;
-  font-size: 11.5px;
-  color: var(--muted);
-  padding-top: 4px;
-  letter-spacing: 0.2px;
-}
+.sticky-diagram .diag-svg { max-height: 36vh; }
 @media (max-width: 900px) {
   .sticky-diagram { top: 72px; }
-  .sticky-diagram .diag-svg { max-height: 38vh; }
+  .sticky-diagram .diag-svg { max-height: 32vh; }
 }
+
+/* Seq-step keyboard focus */
+.diag-svg .seq-step:focus { outline: none; }
+.diag-svg .seq-step:focus-visible rect,
+.diag-svg .seq-step:focus-visible text {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.diag-svg .seq-step:focus-visible text { fill: var(--accent); font-weight: 700; }
+
 .seq-hint {
   display: inline-flex; align-items: center; gap: 6px;
   background: var(--accent-2-bg); color: var(--accent-2);

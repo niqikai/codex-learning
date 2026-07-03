@@ -178,29 +178,32 @@
           <line x1="425" y1="57" x2="425" y2="450" class="arrow-dash"/>
           <line x1="600" y1="57" x2="600" y2="450" class="arrow-dash"/>
           <line x1="740" y1="57" x2="740" y2="450" class="arrow-dash"/>
-          <g class="seq-step" data-step="1"><text x="165" y="80" text-anchor="middle" class="lbl-b">① 用户输入</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="1"><text x="165" y="80" text-anchor="middle" class="lbl-b">① 用户输入</text>
             <line x1="85" y1="90" x2="240" y2="90" class="arrow" marker-end="url(#ar0)"/></g>
-          <g class="seq-step" data-step="2"><text x="335" y="112" text-anchor="middle" class="lbl-b">② Submission { Op::UserInput }</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="2"><text x="335" y="112" text-anchor="middle" class="lbl-b">② Submission { Op::UserInput }</text>
             <line x1="245" y1="122" x2="420" y2="122" class="arrow" marker-end="url(#ar0)"/></g>
-          <g class="seq-step" data-step="3"><text x="510" y="152" class="lbl-b">③ 开始 run_turn 外层循环</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="3"><text x="510" y="152" class="lbl-b">③ 开始 run_turn 外层循环</text>
             <path d="M 425 158 C 490 158 490 178 425 178" class="arrow" marker-end="url(#ar0)"/></g>
-          <g class="seq-step" data-step="4"><text x="512" y="200" text-anchor="middle" class="lbl-b">④ 组装 prompt · stream request</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="4"><text x="512" y="200" text-anchor="middle" class="lbl-b">④ 组装 prompt · stream request</text>
             <line x1="425" y1="210" x2="595" y2="210" class="arrow" marker-end="url(#ar0)"/></g>
-          <g class="seq-step" data-step="5"><text x="512" y="232" text-anchor="middle" class="lbl">⑤ SSE frames → ResponseEvent</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="5"><text x="512" y="232" text-anchor="middle" class="lbl">⑤ SSE frames → ResponseEvent</text>
             <line x1="600" y1="242" x2="430" y2="242" class="arrow-dash" marker-end="url(#ar0d)"/></g>
-          <g class="seq-step" data-step="6"><text x="510" y="272" class="lbl-b">⑥ 内层 loop 消费事件流</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="6"><text x="510" y="272" class="lbl-b">⑥ 内层 loop 消费事件流</text>
             <path d="M 425 278 C 490 278 490 298 425 298" class="arrow" marker-end="url(#ar0)"/></g>
-          <g class="seq-step" data-step="7"><text x="580" y="320" text-anchor="middle" class="lbl-b">⑦ FunctionCall dispatch</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="7"><text x="580" y="320" text-anchor="middle" class="lbl-b">⑦ FunctionCall dispatch</text>
             <line x1="425" y1="330" x2="735" y2="330" class="arrow" marker-end="url(#ar0)"/></g>
-          <g class="seq-step" data-step="8"><text x="580" y="352" text-anchor="middle" class="lbl">⑧ FunctionCallOutput</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="8"><text x="580" y="352" text-anchor="middle" class="lbl">⑧ FunctionCallOutput</text>
             <line x1="740" y1="362" x2="430" y2="362" class="arrow-dash" marker-end="url(#ar0d)"/></g>
           <rect x="335" y="378" width="180" height="26" rx="6" class="db-note"/>
           <text x="425" y="396" text-anchor="middle" class="sub" font-style="italic">needs_follow_up → 回到 ④</text>
-          <g class="seq-step" data-step="9"><text x="252" y="425" text-anchor="middle" class="lbl-b">⑨ EventMsg::TurnComplete → 渲染</text>
+          <g class="seq-step" tabindex="0" role="button" data-step="9"><text x="252" y="425" text-anchor="middle" class="lbl-b">⑨ EventMsg::TurnComplete → 渲染</text>
             <line x1="420" y1="435" x2="90" y2="435" class="arrow" marker-end="url(#ar0)"/></g>
         </svg>
         <div class="diagram-caption">一次 turn 的 9 步时序 · 从上往下 = 时间流逝 · 编号与下方 flow-step 卡片一一对应</div>
-        <div style="text-align:center; margin-top:4px;"><span class="seq-hint">💡 点编号跳到对应卡片 · hover 联动高亮</span></div>
+        <div class="flow-controls">
+          <span class="hint">👆 点击时序图 ①-⑨ 展开卡片 · 已展开 <b class="count-num">0</b> / 9</span>
+          <button class="flow-toggle" type="button" aria-expanded="false" aria-label="全部展开或收起">展开全部</button>
+        </div>
       </div>
 
       <div class="flow">
@@ -1087,15 +1090,69 @@ Your default personality and tone is concise, direct, and friendly.
   }, { rootMargin: '-30% 0px -60% 0px' });
   document.querySelectorAll('.section').forEach(s => observer.observe(s));
 
-  // 时序图 ↔ 流程卡片 联动
+  // 时序图 ↔ 流程卡片 联动 · 点击编号展开对应卡片
+  const turnSplit = document.querySelector('.turn-split');
+  const toggleBtn = document.querySelector('.flow-toggle');
+  const countEl = document.querySelector('.flow-controls .count-num');
+  const totalCards = document.querySelectorAll('.turn-split .flow-step[data-idx]').length;
+
+  function updateFlowArrows() {
+    document.querySelectorAll('.turn-split .flow-arrow').forEach(arrow => {
+      const prev = arrow.previousElementSibling;
+      const next = arrow.nextElementSibling;
+      const both = prev?.classList.contains('revealed') && next?.classList.contains('revealed');
+      arrow.classList.toggle('revealed', both);
+    });
+  }
+  function refreshState() {
+    const showAll = turnSplit.classList.contains('show-all');
+    const revealed = document.querySelectorAll('.turn-split .flow-step.revealed').length;
+    const anyVisible = showAll || revealed > 0;
+    if (toggleBtn) {
+      toggleBtn.textContent = anyVisible ? '收起全部' : '展开全部';
+      toggleBtn.setAttribute('aria-expanded', anyVisible ? 'true' : 'false');
+    }
+    if (countEl) countEl.textContent = showAll ? totalCards : revealed;
+  }
+  function pulseCard(card) {
+    // restart the flash animation deterministically, even on repeat clicks
+    clearTimeout(card._flashTimer);
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    card._flashTimer = setTimeout(() => {
+      card.classList.remove('flash');
+      card._flashTimer = null;
+    }, 1400);
+  }
+  function revealStep(n) {
+    const card = document.getElementById('step-' + n);
+    if (!card) return;
+    if (!turnSplit.classList.contains('show-all')) {
+      card.classList.add('revealed');
+      updateFlowArrows();
+      refreshState();
+    }
+    // Scroll card into view just below the sticky diagram (not covered by it)
+    requestAnimationFrame(() => {
+      const sticky = document.querySelector('.sticky-diagram');
+      const stickyBottom = sticky ? sticky.getBoundingClientRect().bottom : 76;
+      const cardTop = card.getBoundingClientRect().top;
+      const delta = cardTop - stickyBottom - 16;
+      if (Math.abs(delta) > 4) window.scrollBy({ top: delta, behavior: 'smooth' });
+      pulseCard(card);
+    });
+  }
+
   document.querySelectorAll('.seq-step').forEach(el => {
     const n = el.dataset.step;
     const card = document.getElementById('step-' + n);
-    el.addEventListener('click', () => {
-      if (!card) return;
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      card.classList.add('flash');
-      setTimeout(() => card.classList.remove('flash'), 1400);
+    el.addEventListener('click', () => revealStep(n));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        revealStep(n);
+      }
     });
     el.addEventListener('mouseenter', () => card?.classList.add('hover-highlight'));
     el.addEventListener('mouseleave', () => card?.classList.remove('hover-highlight'));
@@ -1106,6 +1163,26 @@ Your default personality and tone is concise, direct, and friendly.
     card.addEventListener('mouseenter', () => seq?.classList.add('active'));
     card.addEventListener('mouseleave', () => seq?.classList.remove('active'));
   });
+
+  toggleBtn?.addEventListener('click', () => {
+    const showAll = turnSplit.classList.contains('show-all');
+    const revealed = document.querySelectorAll('.turn-split .flow-step.revealed').length;
+    const anyVisible = showAll || revealed > 0;
+    if (anyVisible) {
+      turnSplit.classList.remove('show-all');
+      document.querySelectorAll('.turn-split .flow-step').forEach(c => {
+        clearTimeout(c._flashTimer);
+        c._flashTimer = null;
+        c.classList.remove('revealed', 'hover-highlight', 'flash');
+      });
+      updateFlowArrows();
+    } else {
+      turnSplit.classList.add('show-all');
+    }
+    refreshState();
+  });
+
+  refreshState();
 
   const toTop = document.getElementById('toTop');
 
