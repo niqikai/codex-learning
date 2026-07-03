@@ -212,7 +212,7 @@
         </div>
         <div class="flow-arrow">▼</div>
         <div class="flow-step" id="step-2" data-idx="2"><b>Submission 进入 session 循环</b>——落到 <code>codex.tx_sub</code> 通道,由 <code>Session</code> 消费,构建本轮 <code>TurnContext</code>
-          <span class="flow-file">Session (Arc&lt;Session&gt;) · codex_thread.rs:469-479</span>
+          <span class="flow-file">Codex::submit_with_id → tx_sub · session/mod.rs:774-783 → submission_loop · session/handlers.rs:703-711</span>
         </div>
         <div class="flow-arrow">▼</div>
         <div class="flow-step" id="step-3" data-idx="3"><b>外层 turn 循环</b>——<code>run_turn</code> 先跑 pre-sampling compact,记录 injections/hooks,然后进入 <code>loop { .. }</code>
@@ -227,7 +227,7 @@
           <span class="flow-file">codex-rs/codex-api/src/sse/responses.rs:315 · client.rs:1866, 1892</span>
         </div>
         <div class="flow-arrow">▼</div>
-        <div class="flow-step" id="step-6" data-idx="6"><b>内层事件消费循环</b>——<code>run_sampling_request</code> 里 <code>loop { stream.next() ... match event { .. } }</code>
+        <div class="flow-step" id="step-6" data-idx="6"><b>内层事件消费循环</b>——<code>try_run_sampling_request</code> 里 <code>loop { stream.next() ... match event { .. } }</code>
           <span class="flow-file">turn.rs:1945-1988</span>
         </div>
         <div class="flow-arrow">▼</div>
@@ -236,11 +236,11 @@
         </div>
         <div class="flow-arrow">▼</div>
         <div class="flow-step" id="step-8" data-idx="8"><b>Completed 事件 & 收尾</b>——<code>ResponseEvent::Completed</code> 打破内层 loop;若 <code>needs_follow_up = true</code>(有工具输出或 <code>end_turn == Some(false)</code>),外层继续下一次 sampling
-          <span class="flow-file">turn.rs:1986, 225</span>
+          <span class="flow-file">turn.rs:2212-2238, 225</span>
         </div>
         <div class="flow-arrow">▼</div>
         <div class="flow-step" id="step-9" data-idx="9"><b>Turn 结束</b>——外层循环 break,<code>EventMsg::TurnComplete</code> 发出,回到 idle 等待下一个 Submission
-          <span class="flow-file">codex_delegate.rs:242-245</span>
+          <span class="flow-file">tasks/mod.rs:769-777</span>
         </div>
       </div>
       </div>
@@ -432,7 +432,7 @@
 
       <!-- 两层循环图 -->
       <div class="diagram-wrap">
-        <div class="diagram-title"><span class="num">图 3.1</span>两层嵌套循环<span class="desc">— 外层 run_turn 驱动多次采样,内层 run_sampling_request 消费单次 SSE 流</span></div>
+        <div class="diagram-title"><span class="num">图 3.1</span>两层嵌套循环<span class="desc">— 外层 run_turn 驱动多次采样,内层 try_run_sampling_request 消费单次 SSE 流</span></div>
         <svg class="diag-svg" viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg" aria-label="两层嵌套循环">
           <defs>
             <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -449,8 +449,8 @@
           <line x1="390" y1="112" x2="390" y2="140" class="arrow" marker-end="url(#ar2)"/>
           <!-- inner loop -->
           <rect x="90" y="145" width="600" height="210" rx="14" class="db-alt"/>
-          <text x="115" y="163" class="title">内层 · run_sampling_request</text>
-          <text x="335" y="163" class="code">turn.rs:1945</text>
+          <text x="115" y="163" class="title">内层 · try_run_sampling_request</text>
+          <text x="360" y="163" class="code">turn.rs:1887 · loop @1945</text>
           <text x="115" y="192" class="code-inner">loop {</text>
           <text x="140" y="212" class="code-inner">match stream.next().await {</text>
           <text x="160" y="232" class="code-inner">Created / OutputTextDelta / ...  =&gt; 转发流式事件</text>
@@ -486,7 +486,7 @@
       </div>
 
       <h3>内层:SSE 事件消费循环</h3>
-      <p><code>run_sampling_request</code> 在 <span class="path">turn.rs:1072</span>——打开 SSE 流,逐 event 消费:</p>
+      <p>内层的 event 消费在 <code>try_run_sampling_request</code>(<span class="path">turn.rs:1887</span>)——打开 SSE 流,逐 event 消费。外层 <code>run_sampling_request</code>(<span class="path">turn.rs:1072</span>)只是它的 retry 包装:</p>
 
       <details class="iso-details">
         <summary>看内层 loop 的真实源码(简化版) <span class="iso-tag">turn.rs:1945</span></summary>
@@ -901,14 +901,19 @@
       </div>
 
       <h3>实验 2 · 追踪一次 Turn 的边界事件</h3>
-      <p>在 <code>codex_delegate.rs:242</code> 附近加一行 <code>tracing::info!</code>,看 <code>TurnComplete</code> 出现的确切时机:</p>
+      <p>在 <code>tasks/mod.rs:777</code>(<code>send_event</code> 分发 <code>EventMsg::TurnComplete</code> 的正上方)加一行 <code>tracing::info!</code>,看 <code>TurnComplete</code> 出现的确切时机:</p>
       <div class="rust-block">
-        <div class="rust-head">codex-rs/core/src/codex_delegate.rs:242 附近</div>
-<pre><span class="rk">let</span> should_shutdown = <span class="rf">matches!</span>(
-    event.msg,
-    EventMsg::TurnComplete(_) | EventMsg::TurnAborted(_)
-);
-<span class="rf">tracing::info!</span>(<span class="rs">"[EXPERIMENT] event: {:?}"</span>, event.msg);   <span class="rc">// ← 加这行</span></pre>
+        <div class="rust-head">codex-rs/core/src/tasks/mod.rs:769-777</div>
+<pre>EventMsg::<span class="rf">TurnComplete</span>(TurnCompleteEvent {
+    turn_id: turn_context.sub_id.clone(),
+    last_agent_message,
+    completed_at,
+    duration_ms,
+    time_to_first_token_ms,
+})
+};
+<span class="rf">tracing::info!</span>(<span class="rs">"[EXPERIMENT] emit TurnComplete: {:?}"</span>, event);   <span class="rc">// ← 加这行</span>
+self.<span class="rf">send_event</span>(turn_context.as_ref(), event).<span class="rk">await</span>;   <span class="rc">// 真正的发射点</span></pre>
       </div>
       <div class="terminal">
         <div class="terminal-head">
